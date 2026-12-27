@@ -64,7 +64,7 @@ PWA_ICON_SVG = (
 
 SW_JS = (
     f"const CACHE='jarvis-shell-{settings.APP_VERSION.replace('.', '-')}';"
-    "const SHELL=['/','/command','/desktop','/manifest.json','/icon.svg'];"
+    "const SHELL=['/','/command','/desktop','/i18n_ui.js','/manifest.json','/icon.svg'];"
     "self.addEventListener('install',e=>{"
     "e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()));"
     "});"
@@ -399,6 +399,8 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 return self._send_bytes(PWA_ICON_SVG.encode("utf-8"), "image/svg+xml")
             if path == "/sw.js":
                 return self._send_bytes(SW_JS.encode("utf-8"), "application/javascript; charset=utf-8")
+            if path == "/i18n_ui.js":
+                return self._serve_asset("i18n_ui.js", "application/javascript; charset=utf-8")
             if path == "/command":
                 return self._serve_asset("command.html", "text/html; charset=utf-8")
             if path == "/desktop":

@@ -281,7 +281,16 @@
   <div class="modal-box" style="width:500px;max-height:90vh;overflow-y:auto;text-align:left">
     <h3 style="text-align:center;color:var(--accent)">Ayarlar</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
-      <label style="display:flex;flex-direction:column;gap:4px">T?rk?e Ses
+      <label style="display:flex;flex-direction:column;gap:4px">Arayüz Dili
+        <select id="d_ui_lang" onchange="if(window.applyUiLang)applyUiLang(this.value)">
+          <option value="tr">Türkçe</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Türkçe Ses
         <select id="d_voice_tr">
           <option value="tr-TR-AhmetNeural">Ahmet</option>
           <option value="tr-TR-EmelNeural">Emel</option>
@@ -295,7 +304,7 @@
           <option value="gece">gece</option>
         </select>
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Yan?t Stili
+      <label style="display:flex;flex-direction:column;gap:4px">Yanıt Stili
         <select id="d_reply_style">
           <option value="dengeli">dengeli</option>
           <option value="kisa">kisa</option>
@@ -306,14 +315,11 @@
       <label style="display:flex;flex-direction:column;gap:4px">Dil Kilidi
         <select id="d_lang_lock">
           <option value="oto">Oto (Auto)</option>
-          <option value="tr">T?rk?e</option>
+          <option value="tr">Türkçe</option>
           <option value="en">English</option>
-          <option value="de">Deutsch</option>
-          <option value="es">Espa?ol</option>
-          <option value="fr">Fran?ais</option>
         </select>
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">G?z Temas?
+      <label style="display:flex;flex-direction:column;gap:4px">Göz Teması
         <select id="d_eye_theme">
           <option value="camgobegi">camgobegi</option>
           <option value="mor">mor</option>
@@ -322,7 +328,7 @@
           <option value="pembe">pembe</option>
         </select>
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">G?z ?ekli
+      <label style="display:flex;flex-direction:column;gap:4px">Göz Şekli
         <select id="d_eye_shape">
           <option value="kare">kare</option>
           <option value="yuvarlak">yuvarlak</option>
@@ -331,10 +337,10 @@
           <option value="anime">anime</option>
         </select>
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Varsay?lan ?ehir
+      <label style="display:flex;flex-direction:column;gap:4px">Varsayılan Şehir
         <input id="d_city" type="text" placeholder="Tarsus, Mersin" />
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">?ngilizce Ses
+      <label style="display:flex;flex-direction:column;gap:4px">İngilizce Ses
         <select id="d_voice_en">
           <option value="en-US-AndrewNeural">Andrew</option>
           <option value="en-US-AvaNeural">Ava</option>
@@ -342,16 +348,16 @@
           <option value="en-GB-SoniaNeural">Sonia</option>
         </select>
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Ses H?z? (-25..+45)
+      <label style="display:flex;flex-direction:column;gap:4px">Ses Hızı (-25..+45)
         <input id="d_rate" type="number" min="-25" max="45" />
       </label>
       <label style="display:flex;flex-direction:column;gap:4px">Ses Perdesi (Hz)
         <input id="d_pitch" type="text" placeholder="+0Hz" />
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Haftal?k Hedef (dk)
+      <label style="display:flex;flex-direction:column;gap:4px">Haftalık Hedef (dk)
         <input id="d_weekly_target" type="number" min="60" max="10080" />
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Ayl?k B?t?e (TL)
+      <label style="display:flex;flex-direction:column;gap:4px">Aylık Bütçe (TL)
         <input id="d_budget" type="number" min="100" />
       </label>
       <label style="display:flex;flex-direction:column;gap:4px">YKS Hedef
@@ -764,11 +770,13 @@ function fillDesktopSettings(s = {}) {
 
 async function openSettingsModal() {
   document.getElementById("settingsModal").style.display = "flex";
+  const uiSel = document.getElementById("d_ui_lang");
+  if (uiSel && typeof window.getUiLang === "function") uiSel.value = window.getUiLang();
   try {
     const data = await api("/api/settings");
     fillDesktopSettings((data && data.settings) || {});
   } catch (_) {
-    showToast("Ayarlar y?klenemedi.", "err");
+    showToast("Ayarlar yüklenemedi.", "err");
   }
 }
 
@@ -804,7 +812,8 @@ async function saveDesktopSettings() {
   };
   try {
     await api("/api/settings", { method: "POST", body: JSON.stringify({ settings: payload }) });
-    if (typeof window.applyUiLang === "function") window.applyUiLang(lang === "oto" ? "tr" : lang);
+    const uiSel = document.getElementById("d_ui_lang");
+    if (uiSel && typeof window.applyUiLang === "function") window.applyUiLang(uiSel.value);
     showToast("Ayarlar kaydedildi.");
     closeSettingsModal();
     await refreshState();
@@ -818,12 +827,13 @@ async function resetDesktopSettings() {
     const d = await api("/api/settings", { method: "POST", body: JSON.stringify({ reset: true }) });
     fillDesktopSettings((d && d.settings) || {});
     if (typeof window.applyUiLang === "function") window.applyUiLang("tr");
-    showToast("Varsay?lan ayarlara d?n?ld?.");
+    showToast("Varsayılan ayarlara dönüldü.");
     await refreshState();
   } catch (_) {
-    showToast("S?f?rlama ba?ar?s?z.", "err");
+    showToast("Sıfırlama başarısız.", "err");
   }
 }
 </script>
+<script src="/i18n_ui.js"></script>
 </body>
 </html>

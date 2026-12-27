@@ -266,6 +266,7 @@ input,select{background:var(--bg);color:var(--txt);border:1px solid var(--border
  <div class="card">
  <h3>Ayarlar <button onclick="loadSettingsForm()" style="padding:3px 8px;font-size:11px">Yükle</button></h3>
  <div class="s-grid" style="margin-bottom:8px">
+ <div class="s-item"><label>Arayüz Dili</label><select id="cfg_ui_lang" onchange="if(window.applyUiLang)applyUiLang(this.value)"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option><option value="fr">Français</option></select></div>
  <div class="s-item"><label>Türkçe Ses</label><select id="cfg_voice_tr"><option value="tr-TR-AhmetNeural">Ahmet</option><option value="tr-TR-EmelNeural">Emel</option></select></div>
  <div class="s-item"><label>Ses Profili</label><select id="cfg_voice_profile"><option value="akici">akici</option><option value="sakin">sakin</option><option value="canli">canli</option><option value="gece">gece</option></select></div>
  <div class="s-item"><label>Yanıt Stili</label><select id="cfg_reply_style"><option value="dengeli">dengeli</option><option value="kisa">kisa</option><option value="detayli">detayli</option><option value="maddeli">maddeli</option></select></div>
@@ -522,6 +523,7 @@ async function loadLogs(){ const r=await api('/api/logs'); if(r.ok){ const d=awa
 function fillSettings(s){
  if(!s)return;
  document.getElementById('cfg_voice_tr').value=s.voice_tr||'tr-TR-AhmetNeural';
+ const _uiSel=document.getElementById('cfg_ui_lang'); if(_uiSel) _uiSel.value=(window.getUiLang?window.getUiLang():(localStorage.getItem('r_ui_lang')||'tr'));
  document.getElementById('cfg_voice_profile').value=s.voice_profile||'akici';
  document.getElementById('cfg_reply_style').value=s.reply_style||'dengeli';
  document.getElementById('cfg_lang_lock').value=s.lang_lock||'oto';
