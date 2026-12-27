@@ -1,0 +1,22 @@
+name: Jarvis CI
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Check
+        run: python -m compileall -q .
+      - name: Unit Tests
+        run: |
+          if (Test-Path test_asama2.py) { python -m unittest -v test_asama2.py }
+          if (Test-Path test_asama3_rag.py) { python -m unittest -v test_asama3_rag.py }
+          if (Test-Path test_asama4.py) { python -m unittest -v test_asama4.py }
+          if (Test-Path test_suite.py) { python test_suite.py }

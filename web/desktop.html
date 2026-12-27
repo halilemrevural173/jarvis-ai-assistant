@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Robot Core — Masaüstü</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: rgba(15, 23, 42, 0.85);
+    --panel-border: rgba(56, 189, 248, 0.16);
+    --accent: #00ebff;
+    --accent-dim: rgba(0, 235, 255, 0.14);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --danger: #f43f5e;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #0f1d35 0%, var(--bg) 55%);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--panel-border);
+    background: rgba(9, 13, 22, 0.9);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.4px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; background: var(--accent-dim);
+    border: 1px solid var(--panel-border); color: var(--text); font-size: 12px;
+  }
+  button {
+    background: var(--accent-dim);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { background: rgba(0, 235, 255, 0.26); }
+  button.active { background: rgba(0, 235, 255, 0.3); border-color: var(--accent); color: #fff; }
+  button.danger { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+  button.danger:hover { background: rgba(244, 63, 94, 0.32); }
+  button.warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 240px 1fr 290px;
+    min-height: 0;
+  }
+  aside, section.right {
+    background: var(--panel);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  aside { border-right: 1px solid var(--panel-border); }
+  section.right { border-left: 1px solid var(--panel-border); }
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); margin-bottom: 4px; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .session-item, .task-item {
+    padding: 8px 10px; border-radius: 8px; background: rgba(30, 41, 59, 0.55);
+    border: 1px solid transparent; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .session-item:hover, .task-item:hover { border-color: var(--panel-border); }
+  .session-item.active { border-color: var(--accent); background: var(--accent-dim); }
+  main { display: flex; flex-direction: column; min-height: 0; position: relative; }
+  #chat {
+    flex: 1; overflow-y: auto; padding: 18px 22px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg {
+    max-width: 78%; padding: 10px 14px; border-radius: 12px;
+    line-height: 1.5; font-size: 14px; white-space: pre-wrap; word-break: break-word;
+  }
+  .msg.user { align-self: flex-end; background: rgba(0, 235, 255, 0.16); border: 1px solid rgba(0, 235, 255, 0.35); }
+  .msg.model { align-self: flex-start; background: rgba(30, 41, 59, 0.78); border: 1px solid var(--panel-border); }
+  .composer-wrap { position: relative; border-top: 1px solid var(--panel-border); background: rgba(9, 13, 22, 0.85); }
+  .composer {
+    display: flex; gap: 8px; padding: 12px 18px; align-items: center;
+  }
+  #slashPopup {
+    position: absolute; bottom: 100%; left: 18px; right: 18px;
+    max-height: 190px; overflow-y: auto;
+    background: #0f172a; border: 1px solid var(--panel-border); border-radius: 10px;
+    display: none; flex-direction: column; z-index: 30;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .slash-item {
+    padding: 8px 12px; font-size: 13px; cursor: pointer;
+    display: flex; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.08);
+  }
+  .slash-item:hover, .slash-item.sel { background: var(--accent-dim); }
+  .slash-item span.desc { color: var(--muted); font-size: 12px; }
+  input, select {
+    background: rgba(15, 23, 42, 0.9); color: var(--text);
+    border: 1px solid var(--panel-border); border-radius: 8px; padding: 7px 10px; font-size: 13px;
+  }
+  #msgInput { flex: 1; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .card {
+    padding: 10px; border-radius: 10px; background: rgba(30, 41, 59, 0.5);
+    border: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 8px;
+  }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .quick-grid button { text-align: left; padding: 6px 8px; font-size: 12px; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(9, 13, 22, 0.85);
+    display: none; align-items: center; justify-content: center; z-index: 60;
+  }
+  .modal-box {
+    width: 340px; max-width: 92vw; padding: 20px; border-radius: 14px; background: #0f172a;
+    border: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 12px; text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+  #qrImgWrap {
+    background: #fff; border-radius: 10px; padding: 12px; display: flex;
+    align-items: center; justify-content: center; min-height: 200px;
+  }
+  #qrImgWrap img { max-width: 210px; width: 100%; height: auto; display: block; }
+  #toastContainer {
+    position: fixed; right: 18px; top: 64px; z-index: 80;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: rgba(15, 23, 42, 0.96); color: var(--text);
+    border: 1px solid var(--panel-border); border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 10px; font-size: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); max-width: 290px;
+  }
+  .toast.warn { border-left-color: var(--warn); }
+  .toast.err { border-left-color: var(--danger); }
+  #authOverlay {
+    position: fixed; inset: 0; background: rgba(9, 13, 22, 0.95);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  #authBox {
+    width: 320px; padding: 24px; border-radius: 14px; background: #0f172a;
+    border: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 12px; text-align: center;
+  }
+  .err { color: #fda4af; font-size: 12px; min-height: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-dot"></span><span>Robot Core Masaüstü</span></div>
+  <div class="header-right">
+    <span id="statusPill" class="pill">Bağlanıyor...</span>
+    <span id="weatherPill" class="pill" style="display:none"></span>
+    <select id="modeSelect">
+      <option value="text_text">Yazı</option>
+      <option value="text_voice">Sesli Yanıt</option>
+      <option value="live">Canlı Mod</option>
+    </select>
+    <button id="btnMute" onclick="toggleMute()" title="Sessiz Mod">Sessiz</button>
+    <button onclick="openQrModal()" title="Telefon Bağlantı QR Kodu">QR</button>
+    <button onclick="openCommandPanel()" title="Web Komuta Merkezi (/command)">Komuta</button>
+    <button onclick="openSettingsModal()" title="Ayarlar">Ayarlar</button>
+    <button class="danger" onclick="estop()">Sus</button>
+    <button onclick="logout()">Çıkış</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="row" style="justify-content:space-between">
+      <span class="section-title">Sohbetler</span>
+      <button onclick="newSession()">+ Yeni</button>
+    </div>
+    <div id="sessionsList" class="list"></div>
+  </aside>
+
+  <main>
+    <div id="chat"></div>
+    <div class="composer-wrap">
+      <div id="slashPopup"></div>
+      <form class="composer" onsubmit="sendChat(event)">
+        <input id="msgInput" type="text" placeholder="Mesajını yaz veya / yazıp komut seç..." autocomplete="off" />
+        <button type="submit">Gönder</button>
+      </form>
+    </div>
+  </main>
+
+  <section class="right">
+    <div class="card">
+      <div class="section-title">Medya &amp; Araçlar</div>
+      <div class="row">
+        <button onclick="runCmd('/medya_duraklat')" title="Oynat / Duraklat">⏯ Oynat/Dur</button>
+        <button onclick="runCmd('/medya_sonraki')" title="Sonraki Parça">⏭ Sonraki</button>
+      </div>
+      <div class="row">
+        <button onclick="runCmd('/pano')" title="Panodaki metni incele">Pano✨</button>
+        <button onclick="runCmd('/sistem')" title="Sistem durumunu göster">Sistem</button>
+        <button onclick="runCmd('/ses_baglam')" title="Ses tanıma bağlamı">Bağlam</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Pomodoro</div>
+      <div id="pomoStatus" style="font-size:13px;color:var(--muted)">Hazır</div>
+      <div class="row">
+        <button onclick="pomo('start',25)">25 dk</button>
+        <button onclick="pomo('start',50)">50 dk</button>
+        <button class="danger" onclick="pomo('stop',0)">Durdur</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Görevler</div>
+      <div class="row">
+        <input id="taskInput" style="flex:1" placeholder="Yeni görev..." onkeydown="if(event.key==='Enter')addTask()" />
+        <button onclick="addTask()">+</button>
+      </div>
+      <div id="tasksList" class="list"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Göz / Durum</div>
+      <div class="row">
+        <button onclick="quickMood('normal')">Normal</button>
+        <button onclick="quickMood('happy')">Mutlu</button>
+        <button onclick="quickMood('focus')">Odak</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Hızlı Komutlar</div>
+      <div class="quick-grid">
+        <button onclick="runCmd('/haber gundem')">📰 Gündem</button>
+        <button onclick="runCmd('/haber teknoloji')">💻 Teknoloji</button>
+        <button onclick="runCmd('/haber spor')">⚽ Spor</button>
+        <button onclick="runCmd('/haber_oku gundem')">🔊 Haber Oku</button>
+        <button onclick="runCmd('/gs_mac')">🦁 GS Maçı</button>
+        <button onclick="runCmd('/pomo durum')">⏱ Pomo Durum</button>
+        <button onclick="runCmd('/gorevler')">📋 Görevler</button>
+        <button onclick="runCmd('/tekrar')">🧠 Tekrar</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="qrModal" class="modal-overlay" onclick="if(event.target===this)closeQrModal()">
+  <div class="modal-box">
+    <h3>Telefon Bağlantısı (QR)</h3>
+    <p style="font-size:12px;color:var(--muted)">Aynı Wi-Fi ağındayken telefonunun kamerasıyla okut.</p>
+    <div id="qrImgWrap">
+      <span id="qrFallback" style="color:#0f172a;font-size:12px">QR yükleniyor...</span>
+    </div>
+    <div id="qrUrlText" style="font-size:12px;color:var(--accent);word-break:break-all"></div>
+    <div class="row" style="justify-content:center">
+      <button onclick="copyQrUrl()">Linki Kopyala</button>
+      <button class="danger" onclick="closeQrModal()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="settingsModal" class="modal-overlay" onclick="if(event.target===this)closeSettingsModal()">
+  <div class="modal-box" style="width:500px;max-height:90vh;overflow-y:auto;text-align:left">
+    <h3 style="text-align:center;color:var(--accent)">Ayarlar</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+      <label style="display:flex;flex-direction:column;gap:4px">T?rk?e Ses
+        <select id="d_voice_tr">
+          <option value="tr-TR-AhmetNeural">Ahmet</option>
+          <option value="tr-TR-EmelNeural">Emel</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Ses Profili
+        <select id="d_voice_profile">
+          <option value="akici">akici</option>
+          <option value="sakin">sakin</option>
+          <option value="canli">canli</option>
+          <option value="gece">gece</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Yan?t Stili
+        <select id="d_reply_style">
+          <option value="dengeli">dengeli</option>
+          <option value="kisa">kisa</option>
+          <option value="detayli">detayli</option>
+          <option value="maddeli">maddeli</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Dil Kilidi
+        <select id="d_lang_lock">
+          <option value="oto">Oto (Auto)</option>
+          <option value="tr">T?rk?e</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Espa?ol</option>
+          <option value="fr">Fran?ais</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">G?z Temas?
+        <select id="d_eye_theme">
+          <option value="camgobegi">camgobegi</option>
+          <option value="mor">mor</option>
+          <option value="amber">amber</option>
+          <option value="neon_yesil">neon_yesil</option>
+          <option value="pembe">pembe</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">G?z ?ekli
+        <select id="d_eye_shape">
+          <option value="kare">kare</option>
+          <option value="yuvarlak">yuvarlak</option>
+          <option value="kedi">kedi</option>
+          <option value="piksel">piksel</option>
+          <option value="anime">anime</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Varsay?lan ?ehir
+        <input id="d_city" type="text" placeholder="Tarsus, Mersin" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">?ngilizce Ses
+        <select id="d_voice_en">
+          <option value="en-US-AndrewNeural">Andrew</option>
+          <option value="en-US-AvaNeural">Ava</option>
+          <option value="en-GB-RyanNeural">Ryan</option>
+          <option value="en-GB-SoniaNeural">Sonia</option>
+        </select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Ses H?z? (-25..+45)
+        <input id="d_rate" type="number" min="-25" max="45" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Ses Perdesi (Hz)
+        <input id="d_pitch" type="text" placeholder="+0Hz" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Haftal?k Hedef (dk)
+        <input id="d_weekly_target" type="number" min="60" max="10080" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Ayl?k B?t?e (TL)
+        <input id="d_budget" type="number" min="100" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">YKS Hedef
+        <input id="d_yks_date" type="text" placeholder="2027-06-19 10:15" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Live Uyku (sn)
+        <input id="d_live_sleep" type="number" min="30" max="3600" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Yans?tma Saati
+        <input id="d_ref_hr" type="number" min="0" max="23" />
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px">Bulut Yedek Klas?r?
+        <input id="d_cloud" type="text" placeholder="OneDrive / GDrive" />
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-top:4px">
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_silent" type="checkbox" /> Sessiz Mod</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_topmost" type="checkbox" /> ?stte Tut</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_bat" type="checkbox" /> Pil Uyar?s?</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_neuro" type="checkbox" /> N?roendokrin</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_hand" type="checkbox" /> El Takibi</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_oled" type="checkbox" /> OLED G?z Ekran?</label>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <button onclick="saveDesktopSettings()">Kaydet</button>
+      <button class="warn" onclick="resetDesktopSettings()">Varsay?lan</button>
+      <button class="danger" onclick="closeSettingsModal()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<div id="authOverlay">
+  <div id="authBox">
+    <h3>PIN Girişi</h3>
+    <p style="font-size:12px;color:var(--muted)">Devam etmek için Web Panel PIN kodunu gir.</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="6 haneli PIN" onkeydown="if(event.key==='Enter')login()" />
+    <button onclick="login()">Giriş Yap</button>
+    <div id="authErr" class="err"></div>
+  </div>
+</div>
+
+<script>
+let sse = null;
+let isMuted = false;
+let currentQrUrl = "";
+
+const SLASH_COMMANDS = [
+  { cmd: "/haber gundem", desc: "Güncel gündem haberleri" },
+  { cmd: "/haber teknoloji", desc: "Teknoloji haberleri" },
+  { cmd: "/haber spor", desc: "Spor haberleri" },
+  { cmd: "/haber ekonomi", desc: "Ekonomi haberleri" },
+  { cmd: "/haber_oku gundem", desc: "Gündem başlıklarını sesli oku" },
+  { cmd: "/haber_oku teknoloji", desc: "Teknoloji başlıklarını sesli oku" },
+  { cmd: "/ses_baglam", desc: "Aktif ses tanıma bağlamı" },
+  { cmd: "/gs_mac", desc: "Galatasaray maç/skor bilgisi" },
+  { cmd: "/pomo durum", desc: "Pomodoro kalan süre" },
+  { cmd: "/pomo dur", desc: "Pomodoro durdur" },
+  { cmd: "/gorevler", desc: "Açık görev listesi" },
+  { cmd: "/tekrar", desc: "Flashcard / tekrar modu" },
+  { cmd: "/kod_analiz", desc: "Aktif kodu incele" },
+  { cmd: "/pano", desc: "Panodaki metni analiz et" },
+  { cmd: "/sistem", desc: "CPU/RAM/sistem özeti" },
+];
+
+function showToast(text, kind = "info") {
+  const c = document.getElementById("toastContainer");
+  const div = document.createElement("div");
+  div.className = "toast" + (kind === "warn" ? " warn" : kind === "err" ? " err" : "");
+  div.textContent = text;
+  c.appendChild(div);
+  setTimeout(() => {
+    div.style.opacity = "0";
+    div.style.transition = "opacity 220ms ease";
+    setTimeout(() => div.remove(), 250);
+  }, 3600);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+    ...opts,
+  });
+  if (res.status === 401) {
+    if (window.pywebview?.api?.close_app) { window.pywebview.api.close_app(); return; }
+    document.getElementById("authOverlay").style.display = "flex";
+    throw new Error("unauthorized");
+  }
+  return res.json();
+}
+
+async function login() {
+  const pin = document.getElementById("pinInput").value.trim();
+  const errEl = document.getElementById("authErr");
+  errEl.textContent = "";
+  try {
+    const data = await fetch("/api/auth", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin }),
+    }).then(r => r.json());
+    if (!data.ok) {
+      errEl.textContent = data.error || "Hatalı PIN";
+      return;
+    }
+    document.getElementById("authOverlay").style.display = "none";
+    document.getElementById("pinInput").value = "";
+    await refreshState();
+    connectStream();
+  } catch (e) {
+    errEl.textContent = "Bağlantı hatası";
+  }
+}
+
+async function logout() {
+  try { await api("/api/logout", { method: "POST" }); } catch (_) {}
+  if (sse) { sse.close(); sse = null; }
+  if (window.pywebview?.api?.close_app) { window.pywebview.api.close_app(); return; }
+  document.getElementById("authOverlay").style.display = "flex";
+}
+
+function connectStream() {
+  if (sse) sse.close();
+  sse = new EventSource("/api/stream");
+  sse.onmessage = () => refreshState();
+  sse.onerror = () => {
+    document.getElementById("statusPill").textContent = "Yeniden bağlanıyor...";
+  };
+}
+
+function renderMessages(msgs = []) {
+  const el = document.getElementById("chat");
+  el.innerHTML = "";
+  msgs.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "msg " + (m.role === "user" ? "user" : "model");
+    div.textContent = m.content || m.text || "";
+    el.appendChild(div);
+  });
+  el.scrollTop = el.scrollHeight;
+}
+
+let _lastSessionsSig = "";
+function renderSessions(sessions = []) {
+  const el = document.getElementById("sessionsList");
+  if (!el) return;
+  const sig = JSON.stringify(sessions.map(s => [s.id, s.title, !!s.active, !!s.pinned]));
+  if (sig === _lastSessionsSig) return;
+  _lastSessionsSig = sig;
+  el.innerHTML = "";
+  sessions.forEach(s => {
+    const div = document.createElement("div");
+    div.className = "session-item" + (s.active ? " active" : "");
+    div.dataset.sid = String(s.id);
+    div.textContent = (s.pinned ? "?? " : "") + (s.title || ("Oturum #" + s.id));
+    el.appendChild(div);
+  });
+}
+
+(function bindSessionDelegation() {
+  const el = document.getElementById("sessionsList");
+  if (!el || el.dataset.bound) return;
+  el.dataset.bound = "1";
+  el.addEventListener("click", async (e) => {
+    const item = e.target.closest(".session-item");
+    if (!item || !item.dataset.sid) return;
+    const sid = parseInt(item.dataset.sid, 10);
+    if (!sid) return;
+    try {
+      const res = await api("/api/sessions", {
+        method: "POST",
+        body: JSON.stringify({ action: "select", id: sid }),
+      });
+      if (!res || res.ok === false) {
+        showToast((res && res.error) || "Sohbet degistirilemedi.", "err");
+        return;
+      }
+      _lastSessionsSig = "";
+      await refreshState();
+    } catch (err) {
+      showToast("Sohbet acilirken hata olustu.", "err");
+    }
+  });
+})();
+
+function renderTasks(tasks = []) {
+  const el = document.getElementById("tasksList");
+  el.innerHTML = "";
+  tasks.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "task-item";
+    const span = document.createElement("span");
+    span.textContent = t.title || t.text || "";
+    const btn = document.createElement("button");
+    btn.textContent = "✓";
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      await api("/api/tasks", { method: "POST", body: JSON.stringify({ action: "done", id: t.id }) });
+      await refreshState();
+    };
+    div.appendChild(span);
+    div.appendChild(btn);
+    el.appendChild(div);
+  });
+}
+
+async function refreshState() {
+  try {
+    const st = await api("/api/state");
+    document.getElementById("statusPill").textContent = (st.model || "hazır") + (st.speaking ? " • Konuşuyor" : "");
+    const wp = document.getElementById("weatherPill");
+    if (st.weather) { wp.style.display = "inline-block"; wp.textContent = st.weather; }
+    else { wp.style.display = "none"; }
+    if (st.mode) document.getElementById("modeSelect").value = st.mode;
+    if (typeof st.silent_mode === "boolean") {
+      isMuted = st.silent_mode;
+      const bm = document.getElementById("btnMute");
+      bm.textContent = isMuted ? "🔇 Sessizde" : "Sessiz";
+      bm.classList.toggle("active", isMuted);
+    }
+    if (Array.isArray(st.alerts) && st.alerts.length) {
+      st.alerts.forEach(a => showToast(String(a), "warn"));
+    }
+    document.getElementById("pomoStatus").textContent = st.pomo || "Hazır";
+    renderMessages(st.msgs || []);
+    renderSessions(st.sessions || []);
+    renderTasks(st.tasks || []);
+  } catch (_) {}
+}
+
+async function runCmd(text) {
+  if (!text) return;
+  const chat = document.getElementById("chat");
+  const u = document.createElement("div");
+  u.className = "msg user"; u.textContent = text;
+  chat.appendChild(u);
+  chat.scrollTop = chat.scrollHeight;
+  try {
+    await api("/api/chat", { method: "POST", body: JSON.stringify({ text }) });
+    await refreshState();
+  } catch (_) {
+    showToast("Komut gönderilemedi.", "err");
+  }
+}
+
+async function sendChat(e) {
+  e.preventDefault();
+  const inp = document.getElementById("msgInput");
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = "";
+  hideSlashPopup();
+  await runCmd(text);
+}
+
+async function newSession() {
+  await api("/api/sessions", { method: "POST", body: JSON.stringify({ action: "new" }) });
+  await refreshState();
+}
+
+async function addTask() {
+  const inp = document.getElementById("taskInput");
+  const title = inp.value.trim();
+  if (!title) return;
+  inp.value = "";
+  await api("/api/tasks", { method: "POST", body: JSON.stringify({ action: "add", title }) });
+  await refreshState();
+}
+
+async function pomo(action, minutes) {
+  await api("/api/pomo", { method: "POST", body: JSON.stringify({ action, minutes }) });
+  await refreshState();
+}
+
+async function estop() {
+  await api("/api/estop", { method: "POST", body: "{}" });
+  showToast("Konuşma durduruldu.", "warn");
+}
+
+async function quickMood(mood) {
+  await api("/api/mood", { method: "POST", body: JSON.stringify({ mood }) });
+}
+
+async function toggleMute() {
+  isMuted = !isMuted;
+  const bm = document.getElementById("btnMute");
+  bm.textContent = isMuted ? "🔇 Sessizde" : "Sessiz";
+  bm.classList.toggle("active", isMuted);
+  try {
+    await api("/api/chat", { method: "POST", body: JSON.stringify({ text: isMuted ? "/sessiz ac" : "/sessiz kapat" }) });
+    showToast(isMuted ? "Sessiz mod açıldı." : "Sessiz mod kapatıldı.");
+  } catch (_) {}
+}
+
+function openCommandPanel() {
+  const url = window.location.origin + "/command";
+  window.open(url, "_blank", "noopener");
+}
+
+async function openQrModal() {
+  const modal = document.getElementById("qrModal");
+  const wrap = document.getElementById("qrImgWrap");
+  const urlEl = document.getElementById("qrUrlText");
+  modal.style.display = "flex";
+  currentQrUrl = window.location.origin;
+  urlEl.textContent = currentQrUrl;
+  wrap.innerHTML = "";
+  const img = document.createElement("img");
+  img.alt = "QR Kod";
+  img.src = "/api/qr";
+  img.onerror = () => {
+    // Sunucuda /api/qr yoksa dış servise düşmeden doğrudan bilgi göster
+    wrap.innerHTML = '<span style="color:#0f172a;font-size:12px;padding:8px;">QR uç noktası (/api/qr) sunucuda yok.<br>Aşağıdaki adresi telefonunda açabilirsin.</span>';
+  };
+  wrap.appendChild(img);
+}
+
+function closeQrModal() {
+  document.getElementById("qrModal").style.display = "none";
+}
+
+async function copyQrUrl() {
+  try {
+    await navigator.clipboard.writeText(currentQrUrl || window.location.origin);
+    showToast("Bağlantı kopyalandı.");
+  } catch (_) {
+    showToast("Kopyalanamadı: " + (currentQrUrl || window.location.origin), "warn");
+  }
+}
+
+function hideSlashPopup() {
+  document.getElementById("slashPopup").style.display = "none";
+}
+
+function updateSlashPopup() {
+  const inp = document.getElementById("msgInput");
+  const val = inp.value;
+  const popup = document.getElementById("slashPopup");
+  if (!val.startsWith("/")) {
+    hideSlashPopup();
+    return;
+  }
+  const q = val.toLowerCase();
+  const matches = SLASH_COMMANDS.filter(c => c.cmd.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
+  if (!matches.length) {
+    hideSlashPopup();
+    return;
+  }
+  popup.innerHTML = "";
+  matches.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "slash-item";
+    div.innerHTML = `<strong>${m.cmd}</strong><span class="desc">${m.desc}</span>`;
+    div.onclick = () => {
+      inp.value = m.cmd;
+      hideSlashPopup();
+      inp.focus();
+    };
+    popup.appendChild(div);
+  });
+  popup.style.display = "flex";
+}
+
+document.getElementById("msgInput").addEventListener("input", updateSlashPopup);
+document.getElementById("msgInput").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideSlashPopup();
+});
+
+document.getElementById("modeSelect").addEventListener("change", async (e) => {
+  await api("/api/mode", { method: "POST", body: JSON.stringify({ mode: e.target.value }) });
+  await refreshState();
+});
+
+refreshState().then(() => connectStream()).catch(() => {});
+</script>
+<script src="/i18n_ui.js"></script>
+
+<script>
+
+</script>
+
+<script>
+function fillDesktopSettings(s = {}) {
+  document.getElementById("d_voice_tr").value = s.voice_tr || "tr-TR-AhmetNeural";
+  document.getElementById("d_voice_profile").value = s.voice_profile || "akici";
+  document.getElementById("d_reply_style").value = s.reply_style || "dengeli";
+  document.getElementById("d_lang_lock").value = s.lang_lock || "oto";
+  document.getElementById("d_eye_theme").value = s.eye_theme || "camgobegi";
+  document.getElementById("d_eye_shape").value = s.eye_shape || "kare";
+  document.getElementById("d_city").value = s.default_city || "Tarsus, Mersin";
+  document.getElementById("d_voice_en").value = s.voice_en || "en-US-AndrewNeural";
+  document.getElementById("d_rate").value = s.speech_rate_boost ?? 20;
+  document.getElementById("d_pitch").value = s.voice_pitch || "+0Hz";
+  document.getElementById("d_weekly_target").value = s.weekly_target_min ?? 2400;
+  document.getElementById("d_budget").value = s.monthly_budget_tl ?? 5000;
+  document.getElementById("d_yks_date").value = s.yks_target_date || "2027-06-19 10:15";
+  document.getElementById("d_live_sleep").value = s.live_sleep_sec ?? 300;
+  document.getElementById("d_ref_hr").value = s.reflection_hour ?? 22;
+  document.getElementById("d_cloud").value = s.backup_cloud_dir || "";
+  document.getElementById("d_silent").checked = !!s.silent_mode;
+  document.getElementById("d_topmost").checked = !!s.always_on_top;
+  document.getElementById("d_bat").checked = !!s.battery_alerts;
+  document.getElementById("d_neuro").checked = !!s.neuro_enabled;
+  document.getElementById("d_hand").checked = !!s.hand_tracking_enabled;
+  document.getElementById("d_oled").checked = (s.oled_eyes_enabled !== false);
+}
+
+async function openSettingsModal() {
+  document.getElementById("settingsModal").style.display = "flex";
+  try {
+    const data = await api("/api/settings");
+    fillDesktopSettings((data && data.settings) || {});
+  } catch (_) {
+    showToast("Ayarlar y?klenemedi.", "err");
+  }
+}
+
+function closeSettingsModal() {
+  document.getElementById("settingsModal").style.display = "none";
+}
+
+async function saveDesktopSettings() {
+  const lang = document.getElementById("d_lang_lock").value;
+  const payload = {
+    voice_tr: document.getElementById("d_voice_tr").value,
+    voice_profile: document.getElementById("d_voice_profile").value,
+    reply_style: document.getElementById("d_reply_style").value,
+    lang_lock: lang,
+    eye_theme: document.getElementById("d_eye_theme").value,
+    eye_shape: document.getElementById("d_eye_shape").value,
+    default_city: document.getElementById("d_city").value.trim(),
+    voice_en: document.getElementById("d_voice_en").value,
+    speech_rate_boost: parseInt(document.getElementById("d_rate").value || "20", 10),
+    voice_pitch: document.getElementById("d_pitch").value.trim(),
+    weekly_target_min: parseInt(document.getElementById("d_weekly_target").value || "2400", 10),
+    monthly_budget_tl: parseFloat(document.getElementById("d_budget").value || "5000"),
+    yks_target_date: document.getElementById("d_yks_date").value.trim(),
+    live_sleep_sec: parseInt(document.getElementById("d_live_sleep").value || "300", 10),
+    reflection_hour: parseInt(document.getElementById("d_ref_hr").value || "22", 10),
+    backup_cloud_dir: document.getElementById("d_cloud").value.trim(),
+    silent_mode: document.getElementById("d_silent").checked,
+    always_on_top: document.getElementById("d_topmost").checked,
+    battery_alerts: document.getElementById("d_bat").checked,
+    neuro_enabled: document.getElementById("d_neuro").checked,
+    hand_tracking_enabled: document.getElementById("d_hand").checked,
+    oled_eyes_enabled: document.getElementById("d_oled").checked,
+  };
+  try {
+    await api("/api/settings", { method: "POST", body: JSON.stringify({ settings: payload }) });
+    if (typeof window.applyUiLang === "function") window.applyUiLang(lang === "oto" ? "tr" : lang);
+    showToast("Ayarlar kaydedildi.");
+    closeSettingsModal();
+    await refreshState();
+  } catch (_) {
+    showToast("Ayarlar kaydedilemedi.", "err");
+  }
+}
+
+async function resetDesktopSettings() {
+  try {
+    const d = await api("/api/settings", { method: "POST", body: JSON.stringify({ reset: true }) });
+    fillDesktopSettings((d && d.settings) || {});
+    if (typeof window.applyUiLang === "function") window.applyUiLang("tr");
+    showToast("Varsay?lan ayarlara d?n?ld?.");
+    await refreshState();
+  } catch (_) {
+    showToast("S?f?rlama ba?ar?s?z.", "err");
+  }
+}
+</script>
+</body>
+</html>

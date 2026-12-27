@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#090d16">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<title>Jarvis Kontrol Paneli v35.7</title>
+<style>
+:root{--bg:#090d16;--card:#131b2e;--border:#1f2d4a;--txt:#e2e8f0;--acc:#00ebff;--muted:#94a3b8}
+body.amoled{--bg:#000;--card:#0b0b0e;--border:#1a1a22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;padding-bottom:74px}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--border);padding:9px 12px;display:flex;justify-content:space-between;align-items:center}
+.today-bar{background:#0d1526;border-bottom:1px solid var(--border);padding:6px 10px;font-size:11.5px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap}
+.chip{background:#16223a;border:1px solid var(--border);border-radius:999px;padding:3px 9px;color:#cbd5e1}
+.wrap{max-width:500px;margin:0 auto;padding:10px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:13.5px;color:var(--acc);display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{background:#1b2640;color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+button:active{transform:scale(0.95);background:var(--acc);color:#000}
+button.pri{background:var(--acc);color:#041218;border:none}
+button.stop{background:#dc2626;color:#fff;border:none}
+button.pill.active{background:var(--acc);color:#041218}
+.chat{height:230px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:13.5px;margin-bottom:8px;line-height:1.45}
+.m-u{color:var(--acc);margin:6px 0}.m-a{color:var(--txt);margin:6px 0}.m-e{color:#fca5a5;margin:6px 0;font-size:12px}
+.chat pre{background:#020617;border:1px solid var(--border);border-radius:8px;padding:8px;overflow-x:auto;font-size:12px;position:relative;margin:6px 0}
+.cp-btn{position:absolute;top:4px;right:4px;padding:2px 6px;font-size:10px;border-radius:5px}
+.chat a{color:#38bdf8}
+input,select{background:var(--bg);color:var(--txt);border:1px solid var(--border);border-radius:10px;padding:9px;font-size:13px;width:100%}
+.ac-box{background:#0f172a;border:1px solid var(--acc);border-radius:10px;max-height:140px;overflow-y:auto;margin-bottom:6px;display:none}
+.ac-item{padding:6px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--border)}
+.ac-item:hover{background:#1e293b;color:var(--acc)}
+.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.s-chk{display:flex;align-items:center;gap:6px;font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px}
+.s-chk input{width:auto;margin:0}
+.t-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:12.5px}
+.pre{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px;font-size:11.5px;white-space:pre-wrap;margin-top:6px;max-height:190px;overflow-y:auto}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:6px}
+.h-cell{aspect-ratio:1;border-radius:3px;background:#1e293b}
+.h-1{background:#0e4f63}.h-2{background:#0284c7}.h-3{background:#00b7d6}.h-4{background:#00ebff}
+.bar-bg{height:10px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;background:var(--acc);transition:width .3s}
+.bar-fill.warn{background:#f59e0b}.bar-fill.danger{background:#ef4444}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);height:60px}
+.nav button{border:none;border-radius:0;background:transparent;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nav button.active{color:var(--acc)}
+#pinScreen{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;margin-top:14px}.pad button{height:58px;font-size:20px}
+</style></head><body>
+<div id="pinScreen">
+ <h2 style="color:var(--acc);margin:0">Erişim Kilidi</h2>
+ <p id="pinInfo" style="color:var(--muted);font-size:13px">6 haneli şifreyi girin</p>
+ <div id="pinDots" style="font-size:24px;letter-spacing:10px;color:var(--acc)">○○○○○○</div>
+ <div class="pad">
+ <button onclick="pk('1')">1</button><button onclick="pk('2')">2</button><button onclick="pk('3')">3</button>
+ <button onclick="pk('4')">4</button><button onclick="pk('5')">5</button><button onclick="pk('6')">6</button>
+ <button onclick="pk('7')">7</button><button onclick="pk('8')">8</button><button onclick="pk('9')">9</button>
+ <button onclick="pbuf='';updDots()">C</button><button onclick="pk('0')">0</button><button onclick="pbuf=pbuf.slice(0,-1);updDots()">⌫</button>
+ </div>
+</div>
+
+<div class="top">
+ <div><b>Jarvis v35.7</b><div style="font-size:10.5px;color:var(--muted)" id="stSub">Bağlanıyor...</div></div>
+ <div class="row">
+ <button onclick="enablePush()" style="padding:5px 8px" title="Bildirimleri aç">🔔</button>
+ <button onclick="location.href='/command'" style="padding:5px 8px">⚡</button>
+ <button onclick="document.body.classList.toggle('amoled')" style="padding:5px 8px">🌙</button>
+ <button class="stop" onclick="emStop()" style="padding:5px 9px">■</button>
+ </div>
+</div>
+<div class="today-bar" id="todayBar">
+ <span class="chip" id="chWx">☁️ Hava: -</span>
+ <span class="chip" id="chTask">✅ Görev: 0</span>
+ <span class="chip" id="chPomo">⏱ Hazır</span>
+ <span class="chip" id="chSrs">🧠 Kart: 0</span>
+ <span class="chip" id="chDnd" style="display:none;background:#7f1d1d">🔕 DND</span>
+</div>
+<div id="offBanner" style="display:none;background:#7f1d1d;color:#fecaca;text-align:center;font-size:12px;padding:4px">Bağlantı koptu, yeniden bağlanılıyor...</div>
+
+<div class="wrap">
+ <!-- SEKME 1: SOHBET -->
+ <div class="tab active" id="tab-chat">
+ <div class="card" style="padding:8px;text-align:center">
+ <canvas id="eyeCanvas" width="256" height="86" style="width:100%;max-width:300px;border-radius:10px;background:#080c12;border:1px solid var(--border)"></canvas>
+ </div>
+ <div class="card">
+ <h3>Sohbet Bölmeleri <button class="pri" onclick="sessAct('new')" style="padding:3px 9px;font-size:11px">+ Yeni</button></h3>
+ <div class="row" style="flex-wrap:nowrap">
+ <select id="sessSel" onchange="sessAct('select', this.value)" style="flex:1"></select>
+ <button onclick="sessAct('pin')" title="Sabitle">📌</button>
+ <button class="stop" onclick="sessAct('delete')" title="Sil">🗑️</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>İletişim &amp; Sahneler</h3>
+ <div class="row" style="margin-bottom:6px">
+ <button class="pill" data-m="text_text" onclick="setMode('text_text')" style="flex:1">Mesaj</button>
+ <button class="pill" data-m="text_voice" onclick="setMode('text_voice')" style="flex:1">Sesli</button>
+ <button class="pill" data-m="live" onclick="setMode('live')" style="flex:1">Live</button>
+ </div>
+ <div class="row">
+ <button onclick="quickCmd('/sahne calisma')" style="flex:1">📚 Çalışma</button>
+ <button onclick="quickCmd('/sahne mac')" style="flex:1">⚽ Maç</button>
+ <button onclick="quickCmd('/sahne film')" style="flex:1">🎬 Film</button>
+ <button onclick="quickCmd('/sahne uyku')" style="flex:1">🌙 Uyku</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Sohbet &amp; Kamera <span id="sendSt" style="font-size:11px;color:var(--muted);font-weight:400"></span></h3>
+ <div class="chat" id="chatBox"></div>
+ <div class="ac-box" id="acBox"></div>
+ <div class="row" style="flex-wrap:nowrap;margin-bottom:8px">
+ <button id="recBtn" onclick="toggleVoiceNote()" title="Sesli Not Kaydet">🎙️</button>
+ <input id="msgIn" placeholder="Mesaj veya /komut yaz..." oninput="updateAc(this.value)" onkeydown="if(event.key==='Enter')sendMsg()">
+ <button class="pri" id="sendBtn" onclick="sendMsg()">Gönder</button>
+ </div>
+ <input type="file" id="camIn" accept="image/*" capture="environment" style="display:none" onchange="sendPhoto(this)">
+ <div class="row">
+ <button onclick="window._camMode='solve';document.getElementById('camIn').click()" style="flex:1">📷 Soru Çöz</button>
+ <button onclick="window._camMode='translate';document.getElementById('camIn').click()" style="flex:1">🌍 Çeviri</button>
+ <button onclick="window._camMode='scan';document.getElementById('camIn').click()" style="flex:1">🧾 Fiş→Harcama</button>
+ </div>
+ <div id="receiptCard" style="display:none;margin-top:8px;background:var(--bg);border:1px solid var(--acc);border-radius:10px;padding:8px;font-size:12px"></div>
+ </div>
+ </div>
+
+ <!-- SEKME 2: KUMANDA & MEDYA -->
+ <div class="tab" id="tab-ctrl">
+ <div class="card">
+ <h3>Mini Medya Oynatıcı <button onclick="loadMedia()" style="padding:2px 8px;font-size:11px">Yenile</button></h3>
+ <div id="trackLbl" style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Spotify bilgisi için yenile...</div>
+ <div class="row">
+ <button onclick="mediaKey('prev')" style="flex:1">⏮</button>
+ <button class="pri" onclick="mediaKey('play_pause')" style="flex:1">⏯</button>
+ <button onclick="mediaKey('next')" style="flex:1">⏭</button>
+ <button onclick="mediaKey('vol_down')">🔉</button>
+ <button onclick="mediaKey('vol_up')">🔊</button>
+ <button onclick="mediaKey('mute')">🔇</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Göz İfadesi</h3>
+ <div class="row">
+ <button onclick="setMood('normal')" style="flex:1">Normal</button>
+ <button onclick="setMood('mutlu')" style="flex:1">Mutlu</button>
+ <button onclick="setMood('dusunen')" style="flex:1">Düşünen</button>
+ <button onclick="setMood('uyuyan')" style="flex:1">Uyuyan</button>
+ <button onclick="setMood('uyarili')" style="flex:1">Uyarılı</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Ambiyans &amp; Binaural (0 API)</h3>
+ <div class="row" style="margin-bottom:6px">
+ <button onclick="quickCmd('/ambiyans yagmur')" style="flex:1">Yağmur</button>
+ <button onclick="quickCmd('/ambiyans somine')" style="flex:1">Şömine</button>
+ <button onclick="quickCmd('/ambiyans kafe')" style="flex:1">Kafe</button>
+ <button class="stop" onclick="quickCmd('/ambiyans kapat')" style="flex:1">Kapat</button>
+ </div>
+ <div class="row">
+ <button onclick="quickCmd('/binaural gamma')" style="flex:1">Gamma 40Hz</button>
+ <button onclick="quickCmd('/binaural alpha')" style="flex:1">Alpha 10Hz</button>
+ <button class="stop" onclick="quickCmd('/binaural kapat')" style="flex:1">Kapat</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Gövde Kumandası</h3>
+ <div class="row" style="justify-content:center">
+ <button onclick="quickCmd('/ileri')" style="width:30%">▲ İleri</button>
+ <button onclick="quickCmd('/sol')" style="width:30%">◀ Sol</button>
+ <button class="stop" onclick="quickCmd('/dur')" style="width:30%">■ Dur</button>
+ <button onclick="quickCmd('/sag')" style="width:30%">▶ Sağ</button>
+ <button onclick="quickCmd('/geri')" style="width:30%">▼ Geri</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- SEKME 3: PC & TOUCHPAD -->
+ <div class="tab" id="tab-pc">
+ <div class="card">
+ <h3>Kablosuz Touchpad &amp; Sunum</h3>
+ <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:var(--muted)">Hız:<input id="tpSens" type="range" min="1" max="5" step="0.5" value="2.2" style="flex:1"></div>
+ <div id="touchArea" style="height:110px;background:var(--bg);border:1px dashed var(--acc);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;touch-action:none;margin-bottom:8px">Parmağını sürükle (Fare)</div>
+ <div class="row">
+ <button onclick="tpClick('left')" style="flex:1">Sol Tık</button>
+ <button onclick="tpClick('right')" style="flex:1">Sağ Tık</button>
+ <button onclick="presKey('prev')" style="flex:1">◀ Slayt</button>
+ <button onclick="presKey('next')" style="flex:1">Slayt ▶</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Pano &amp; Dosya Aktarımı</h3>
+ <input id="pcSendIn" placeholder="Link veya metin..." style="margin-bottom:6px">
+ <div class="row" style="margin-bottom:6px">
+ <button class="pri" onclick="sendToPc('open_url')" style="flex:1">PC'de Aç</button>
+ <button onclick="sendToPc('clipboard')" style="flex:1">PC Panoya At</button>
+ </div>
+ <div class="row">
+ <button onclick="pullPcClipboard()" style="flex:1">PC Panoyu Al</button>
+ <button onclick="document.getElementById('fileUpIn').click()" style="flex:1">PC'ye Dosya At</button>
+ </div>
+ <input type="file" id="fileUpIn" style="display:none" onchange="uploadFileToPc(this)">
+ <div class="pre" id="pcClipBox" style="display:none"></div>
+ </div>
+ <div class="card">
+ <h3>Canlı Ekran &amp; Anons <button onclick="fetchScreen()" style="padding:3px 8px;font-size:11px">Yenile</button></h3>
+ <img id="pcImg" style="width:100%;border-radius:8px;display:none;margin-bottom:8px">
+ <div class="row" style="flex-wrap:nowrap">
+ <input id="annIn" placeholder="PC hoparlöründen anons et...">
+ <button onclick="sendAnnounce()">📢</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Açık Pencereler <button onclick="loadWins()" style="padding:3px 8px;font-size:11px">Yenile</button></h3>
+ <div class="row" id="winList"></div>
+ </div>
+ </div>
+
+ <!-- SEKME 4: ARAÇLAR & GRAFİKLER -->
+ <div class="tab" id="tab-tools">
+ <div class="card">
+ <h3>Görevler</h3>
+ <div class="row" style="flex-wrap:nowrap">
+ <input id="taskIn" placeholder="Yeni görev ekle..." onkeydown="if(event.key==='Enter')addTaskMobile()">
+ <button class="pri" onclick="addTaskMobile()">Ekle</button>
+ </div>
+ <div id="taskList"></div>
+ </div>
+ <div class="card">
+ <h3>Hatırlatıcılar &amp; Alışkanlıklar <button onclick="loadDashboard()" style="padding:2px 8px;font-size:11px">Yenile</button></h3>
+ <div id="remList" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+ <div class="row" id="habitList"></div>
+ </div>
+ <div class="card">
+ <h3>Aylık Bütçe <span id="budgetLbl" style="color:var(--txt);font-size:12px">0 / 0 TL</span></h3>
+ <div class="bar-bg"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+ </div>
+ <div class="card">
+ <h3>YKS Net Eğrisi</h3>
+ <svg id="netChart" viewBox="0 0 320 110" style="width:100%;height:110px;background:var(--bg);border-radius:8px;border:1px solid var(--border)"></svg>
+ </div>
+ <div class="card">
+ <h3>Çalışma &amp; Alışkanlık Isı Haritası (12 Hafta)</h3>
+ <div class="heat" id="heatGrid"></div>
+ </div>
+ <div class="card">
+ <h3>Pomodoro <span id="pomoBadge" style="color:#e2e8f0;font-size:12px">Hazır</span></h3>
+ <div class="row">
+ <button class="pri" onclick="pomoAction('start',25)" style="flex:1">25 dk</button>
+ <button onclick="pomoAction('start',50)" style="flex:1">50 dk</button>
+ <button class="stop" onclick="pomoAction('stop',0)" style="flex:1">Durdur</button>
+ </div>
+ </div>
+ <div class="card">
+ <h3>Son Sistem Logları <button onclick="loadLogs()" style="padding:2px 8px;font-size:11px">Yenile</button></h3>
+ <div class="pre" id="logBox">Loglar için yenileye bas...</div>
+ </div>
+ </div>
+
+ <!-- SEKME 5: AYARLAR -->
+ <div class="tab" id="tab-cfg">
+ <div class="card">
+ <h3>Ayarlar <button onclick="loadSettingsForm()" style="padding:3px 8px;font-size:11px">Yükle</button></h3>
+ <div class="s-grid" style="margin-bottom:8px">
+ <div class="s-item"><label>Türkçe Ses</label><select id="cfg_voice_tr"><option value="tr-TR-AhmetNeural">Ahmet</option><option value="tr-TR-EmelNeural">Emel</option></select></div>
+ <div class="s-item"><label>Ses Profili</label><select id="cfg_voice_profile"><option value="akici">akici</option><option value="sakin">sakin</option><option value="canli">canli</option><option value="gece">gece</option></select></div>
+ <div class="s-item"><label>Yanıt Stili</label><select id="cfg_reply_style"><option value="dengeli">dengeli</option><option value="kisa">kisa</option><option value="detayli">detayli</option><option value="maddeli">maddeli</option></select></div>
+ <div class="s-item"><label>Dil Kilidi</label><select id="cfg_lang_lock"><option value="oto">oto</option><option value="tr">tr</option><option value="en">en</option></select></div>
+ <div class="s-item"><label>Göz Teması</label><select id="cfg_theme"><option value="camgobegi">camgobegi</option><option value="mor">mor</option><option value="amber">amber</option><option value="neon_yesil">neon_yesil</option><option value="pembe">pembe</option></select></div>
+ <div class="s-item"><label>Göz Şekli</label><select id="cfg_shape"><option value="kare">kare</option><option value="yuvarlak">yuvarlak</option><option value="kedi">kedi</option><option value="piksel">piksel</option><option value="anime">anime</option></select></div>
+ <div class="s-item"><label>Varsayılan Şehir</label><input id="cfg_city" type="text"></div>
+ <div class="s-item"><label>İngilizce Ses</label><select id="cfg_voice_en"><option value="en-US-AndrewNeural">Andrew</option><option value="en-US-AvaNeural">Ava</option><option value="en-GB-RyanNeural">Ryan</option><option value="en-GB-SoniaNeural">Sonia</option></select></div>
+ <div class="s-item"><label>Ses Hızı (-25..+45)</label><input id="cfg_rate" type="number" min="-25" max="45"></div>
+ <div class="s-item"><label>Ses Perdesi (Hz)</label><input id="cfg_pitch" type="text"></div>
+ <div class="s-item"><label>Haftalık Hedef (dk)</label><input id="cfg_weekly_target" type="number" min="60" max="10080"></div>
+ <div class="s-item"><label>Aylık Bütçe (TL)</label><input id="cfg_budget" type="number" min="100"></div>
+ <div class="s-item"><label>YKS Hedef</label><input id="cfg_yks_date" type="text"></div>
+ <div class="s-item"><label>Live Uyku (sn)</label><input id="cfg_live_sleep" type="number" min="30" max="3600"></div>
+ <div class="s-item"><label>Yansıtma Saati</label><input id="cfg_ref_hr" type="number" min="0" max="23"></div>
+ <div class="s-item"><label>Bulut Yedek Klasörü</label><input id="cfg_cloud" type="text" placeholder="OneDrive / GDrive"></div>
+ </div>
+ <div class="row" style="margin-bottom:8px">
+ <label class="s-chk" style="flex:1"><input id="cfg_silent" type="checkbox"> Sessiz Mod</label>
+ <label class="s-chk" style="flex:1"><input id="cfg_topmost" type="checkbox"> Üstte Tut</label>
+ <label class="s-chk" style="flex:1"><input id="cfg_bat" type="checkbox"> Pil Uyarısı</label>
+ <label class="s-chk" style="flex:1"><input id="cfg_neuro" type="checkbox"> Nöroendokrin</label> <label class="s-chk" style="flex:1"><input id="cfg_hand_track" type="checkbox"> El Takibi</label> <label class="s-chk" style="flex:1"><input id="cfg_oled_eyes" type="checkbox"> OLED Göz Ekranı</label>
+ </div>
+ <div class="row">
+ <button class="pri" onclick="saveSettingsForm()" style="flex:2">Ayarları Kaydet</button>
+ <button onclick="resetSettingsForm()" style="flex:1">Varsayılan</button>
+ </div>
+ <div id="cfgSt" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+ </div>
+ </div>
+</div>
+
+<nav class="nav">
+ <button class="active" data-t="chat" onclick="openTab('chat')">💬<span>Sohbet</span></button>
+ <button data-t="ctrl" onclick="openTab('ctrl')">🕹️<span>Kumanda</span></button>
+ <button data-t="pc" onclick="openTab('pc')">💻<span>PC</span></button>
+ <button data-t="tools" onclick="openTab('tools')">📊<span>Panel</span></button>
+ <button data-t="cfg" onclick="openTab('cfg')">⚙️<span>Ayarlar</span></button>
+</nav>
+
+<script>
+let TOK=localStorage.getItem('r_tok')||'', pbuf='', lastHash='', lastTaskHash='', lastSessHash='', cfgLoaded=false, sseConnected=false, allCmds=[];
+let sseBackoff=3000, sseTimer=null, lastEs=null;
+let liveEye={theme:'#00ebff', shape:'kare', mood:'normal', speaking:false};
+const themeHex={camgobegi:'#00ebff',mor:'#b95fff',amber:'#ffbe2d',neon_yesil:'#32ff82',pembe:'#ff69c3'};
+let _rec=null, _recChunks=[];
+
+(function autoAmoled(){ const hr=new Date().getHours(); if(hr>=22 || hr<7) document.body.classList.add('amoled'); })();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+
+function escHtml(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function renderMd(raw){
+ let s = escHtml(raw);
+ const blocks=[];
+ s = s.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,(_,code)=>{ blocks.push(code); return `@@CODE_${blocks.length-1}@@`; });
+ s = s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ s = s.replace(/`([^`]+)`/g,'<code style="background:#0f172a;padding:1px 4px;border-radius:4px">$1</code>');
+ s = s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+ s = s.replace(/\n/g,'<br>');
+ s = s.replace(/@@CODE_(\d+)@@/g,(_,i)=>`<pre><button class="cp-btn" onclick="copyCode(this)">Kopyala</button><code>${blocks[i]}</code></pre>`);
+ return s;
+}
+function copyCode(btn){ const code=btn.parentElement.querySelector('code')?.innerText||''; navigator.clipboard?.writeText(code); btn.innerText='OK'; setTimeout(()=>btn.innerText='Kopyala',1200); }
+
+function openTab(t){
+ if(!document.getElementById('tab-'+t)) t='chat';
+ if(navigator.vibrate) try{navigator.vibrate(10);}catch(e){}
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ document.getElementById('tab-'+t).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.t===t));
+ localStorage.setItem('r_last_tab', t);
+ if(t==='tools') loadDashboard();
+}
+(function restoreTab(){ const s=localStorage.getItem('r_last_tab'); if(s && document.getElementById('tab-'+s)) openTab(s); })();
+
+function enablePush(){
+ if(!('Notification' in window)) return alert('Tarayıcı bildirimleri desteklemiyor.');
+ Notification.requestPermission().then(p=>alert(p==='granted'?'Bildirimler açıldı!':'Bildirim izni verilmedi.'));
+}
+function notifyUser(txt){
+ if('Notification' in window && Notification.permission==='granted'){
+ try{ new Notification('Jarvis', {body:txt}); }catch(e){}
+ }
+}
+
+function showPinLock(msg){
+ TOK=''; localStorage.removeItem('r_tok'); sseConnected=false;
+ if(lastEs){try{lastEs.close();}catch(e){} lastEs=null;}
+ document.getElementById('pinInfo').innerText=msg||'6 haneli şifreyi girin';
+ document.getElementById('pinScreen').style.display='flex';
+}
+function updDots(){ document.getElementById('pinDots').innerText='●'.repeat(pbuf.length)+'○'.repeat(6-pbuf.length); }
+function pk(d){ if(pbuf.length>=6)return; pbuf+=d; updDots(); if(pbuf.length===6)checkPin(pbuf); }
+async function checkPin(code){
+ try{
+  const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:code})});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok && d.token){ TOK=d.token; localStorage.setItem('r_tok',TOK); document.getElementById('pinScreen').style.display='none'; await loadSettingsForm(); await loadCmds(); poll(); connectSSE(); }
+  else { document.getElementById('pinInfo').innerText='❌ '+(d.error||'Hatalı şifre'); pbuf=''; updDots(); }
+ }catch(e){ document.getElementById('pinInfo').innerText='❌ Sunucuya ulaşılamadı'; pbuf=''; updDots(); }
+}
+async function verifyStored(){
+ if(!TOK) return;
+ try{
+  const r=await fetch('/api/settings',{headers:{'X-Session-Token':TOK}});
+  if(r.ok){ document.getElementById('pinScreen').style.display='none'; await loadSettingsForm(); await loadCmds(); poll(); connectSSE(); }
+  else if(r.status===401){ showPinLock('Oturum süresi doldu, şifre girin'); }
+ }catch(e){ document.getElementById('offBanner').style.display='block'; }
+}
+verifyStored();
+
+async function api(url, opts={}){
+ opts.headers=Object.assign({}, opts.headers||{}, {'X-Session-Token':TOK,'Content-Type':'application/json'});
+ const r=await fetch(url, opts);
+ if(r.status===401 && TOK){ showPinLock('Oturum süresi doldu, şifre girin'); }
+ return r;
+}
+async function loadCmds(){ const r=await api('/api/commands'); if(r.ok){ const d=await r.json(); allCmds=d.commands||[]; } }
+function updateAc(v){
+ const box=document.getElementById('acBox');
+ if(!v.startsWith('/') || v.includes(' ')){ box.style.display='none'; return; }
+ const q=v.slice(1).toLowerCase();
+ const hits=allCmds.filter(c=>c.toLowerCase().includes(q)).slice(0,8);
+ if(!hits.length){ box.style.display='none'; return; }
+ box.innerHTML=hits.map(c=>`<div class="ac-item" data-cmd="${escHtml(c)}" onclick="pickAc(this.dataset.cmd)">/${escHtml(c)}</div>`).join('');
+ box.style.display='block';
+}
+function pickAc(c){ const i=document.getElementById('msgIn'); i.value='/'+c+' '; i.focus(); document.getElementById('acBox').style.display='none'; }
+
+function emStop(){ api('/api/estop',{method:'POST'}); }
+function setMode(m){ api('/api/mode',{method:'POST',body:JSON.stringify({mode:m})}).then(poll); }
+function setMood(m){ api('/api/mood',{method:'POST',body:JSON.stringify({mood:m})}).then(poll); }
+function quickCmd(txt){ api('/api/chat',{method:'POST',body:JSON.stringify({text:txt})}).then(poll); }
+function pomoAction(act, mins){ api('/api/pomo',{method:'POST',body:JSON.stringify({action:act,minutes:mins})}).then(poll); }
+async function sessAct(act, val){
+ const sel=document.getElementById('sessSel');
+ const sid=parseInt(val || (sel && sel.value) || '0', 10);
+ if(act==='delete' && !confirm('Aktif sohbet bölmesi silinsin mi?')) return;
+ await api('/api/sessions',{method:'POST',body:JSON.stringify({action:act, id:sid})});
+ lastHash=''; lastSessHash=''; poll();
+}
+async function addTaskMobile(){ const i=document.getElementById('taskIn'), t=i.value.trim(); if(!t)return; i.value=''; await api('/api/tasks',{method:'POST',body:JSON.stringify({action:'add',title:t})}); poll(); }
+async function doneTaskMobile(id){ await api('/api/tasks',{method:'POST',body:JSON.stringify({action:'done',id})}); poll(); }
+async function sendMsg(){
+ const i=document.getElementById('msgIn'), st=document.getElementById('sendSt'), btn=document.getElementById('sendBtn');
+ const t=i.value.trim(); if(!t)return;
+ i.value=''; document.getElementById('acBox').style.display='none'; btn.disabled=true; st.innerText='Gönderiliyor...';
+ try{
+  const r=await api('/api/chat',{method:'POST',body:JSON.stringify({text:t})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){ st.innerText='Hata: '+(d.error||r.status); }
+  else { st.innerText=''; poll(); }
+ }catch(e){ st.innerText='Bağlantı hatası'; }
+ finally{ btn.disabled=false; }
+}
+
+async function toggleVoiceNote(){
+ const btn=document.getElementById('recBtn');
+ if(_rec && _rec.state==='recording'){ _rec.stop(); btn.innerText='🎙️'; return; }
+ if(!navigator.mediaDevices || !window.MediaRecorder){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return alert('Mikrofon desteklenmiyor (HTTPS/Tailscale gerekebilir).');
+  const r=new SR(); r.lang='tr-TR'; r.onresult=e=>{ document.getElementById('msgIn').value=e.results[0][0].transcript; sendMsg(); }; r.start();
+  return;
+ }
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  _recChunks=[]; _rec=new MediaRecorder(stream);
+  _rec.ondataavailable=e=>{ if(e.data.size) _recChunks.push(e.data); };
+  _rec.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(_recChunks,{type:_rec.mimeType||'audio/webm'});
+   const rd=new FileReader();
+   rd.onload=async()=>{
+    const b64=rd.result.split(',')[1];
+    document.getElementById('sendSt').innerText='Ses işleniyor...';
+    await api('/api/voice_note',{method:'POST',body:JSON.stringify({b64, mime:blob.type||'audio/webm'})});
+    document.getElementById('sendSt').innerText=''; poll();
+   };
+   rd.readAsDataURL(blob);
+  };
+  _rec.start(); btn.innerText='⏹';
+ }catch(e){ alert('Mikrofon açılamadı: '+e); }
+}
+
+async function sendPhoto(inp){
+ const f=inp.files[0]; if(!f)return;
+ const mode=window._camMode||'solve';
+ const rd=new FileReader();
+ rd.onload=async()=>{
+  const b64=rd.result.split(',')[1];
+  const r=await api('/api/photo',{method:'POST',body:JSON.stringify({b64, mode})});
+  const d=await r.json().catch(()=>({}));
+  if(mode==='scan' && d.receipt && d.receipt.amount>0){
+   window._lastReceipt=d.receipt;
+   const rc=document.getElementById('receiptCard');
+   rc.style.display='block';
+   rc.innerHTML=`<b>Fiş Algılandı:</b> ${escHtml(d.receipt.amount)} TL • ${escHtml(d.receipt.category)} (${escHtml(d.receipt.date||'-')})<br><button class="pri" style="margin-top:6px" onclick="confirmReceipt()">Harcamaya Ekle</button>`;
+  }
+  poll();
+ };
+ rd.readAsDataURL(f); inp.value='';
+}
+async function confirmReceipt(){
+ const r=window._lastReceipt; if(!r) return;
+ await api('/api/expense',{method:'POST',body:JSON.stringify({amount:Number(r.amount), category:r.category||'diğer', note:r.summary||''})});
+ window._lastReceipt=null;
+ document.getElementById('receiptCard').style.display='none';
+ loadDashboard();
+}
+
+async function loadMedia(){ const r=await api('/api/media'); if(r.ok){ const d=await r.json(); document.getElementById('trackLbl').innerText=d.track||'Bilinmiyor'; } }
+function mediaKey(action){ api('/api/media',{method:'POST',body:JSON.stringify({action})}).then(()=>setTimeout(loadMedia,400)); }
+async function fetchScreen(){ const r=await api('/api/screen'); if(r.ok){ const img=document.getElementById('pcImg'); img.src=URL.createObjectURL(await r.blob()); img.style.display='block'; } }
+async function sendAnnounce(){ const i=document.getElementById('annIn'), t=i.value.trim(); if(!t)return; i.value=''; await api('/api/announce',{method:'POST',body:JSON.stringify({text:t})}); }
+
+let _tp=null; const ta=document.getElementById('touchArea');
+if(ta){
+ ta.addEventListener('touchstart',e=>{ const t=e.touches[0]; _tp={x:t.clientX,y:t.clientY}; });
+ ta.addEventListener('touchmove',e=>{ e.preventDefault(); const t=e.touches[0]; if(!_tp)return; const s=parseFloat((document.getElementById("tpSens")||{value:2.2}).value)||2.2; const dx=Math.round((t.clientX-_tp.x)*s), dy=Math.round((t.clientY-_tp.y)*s); _tp={x:t.clientX,y:t.clientY}; if(dx||dy) api('/api/touchpad',{method:'POST',body:JSON.stringify({dx,dy})}); },{passive:false});
+}
+function tpClick(c){ api('/api/touchpad',{method:'POST',body:JSON.stringify({click:c})}); }
+function presKey(a){ api('/api/presentation',{method:'POST',body:JSON.stringify({action:a})}); }
+async function sendToPc(act){ const i=document.getElementById('pcSendIn'), t=i.value.trim(); if(!t)return; i.value=''; await api('/api/send_to_pc',{method:'POST',body:JSON.stringify({action:act,text:t})}); }
+async function pullPcClipboard(){ const b=document.getElementById('pcClipBox'); b.style.display='block'; const r=await api('/api/pc_clipboard'); const d=await r.json(); b.innerText=d.text||'Pano boş.'; }
+async function uploadFileToPc(inp){ const f=inp.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=async()=>{ const b64=rd.result.split(',')[1]; const r=await api('/api/upload_file',{method:'POST',body:JSON.stringify({filename:f.name,data_b64:b64})}); const d=await r.json(); alert(d.saved?('Kaydedildi: '+d.saved):(d.error||'Hata')); }; rd.readAsDataURL(f); inp.value=''; }
+async function loadWins(){ const r=await api('/api/windows'); const d=await r.json(); const el=document.getElementById('winList'); el.innerHTML=''; for(const w of (d.windows||[])){ const b=document.createElement('button'); b.innerText='✕ '+w; b.onclick=()=>{ if(confirm(w+' kapatılsın mı?')) api('/api/windows_close',{method:'POST',body:JSON.stringify({name:w})}).then(loadWins); }; el.appendChild(b); } }
+
+async function loadDashboard(){
+ const r=await api('/api/dashboard'); if(!r.ok) return; const d=await r.json();
+ const rl=document.getElementById('remList');
+ rl.innerHTML=(d.reminders||[]).length ? d.reminders.map(x=>`<div>• ${escHtml(x.when)} — ${escHtml(x.message)}</div>`).join('') : 'Bekleyen hatırlatıcı yok.';
+ const hl=document.getElementById('habitList');
+ hl.innerHTML=(d.habits||[]).map(h=>`<button class="${h.done_today?'pri':''}" data-name="${escHtml(h.name)}" onclick="checkHabit(this.dataset.name)">${h.done_today?'✓ ':''}${escHtml(h.name)} (${h.streak})</button>`).join('');
+ const b=d.budget||{total:0,limit:5000,pct:0};
+ document.getElementById('budgetLbl').innerText=`${b.total} / ${b.limit} TL (%${b.pct})`;
+ const bf=document.getElementById('budgetBar'); bf.style.width=Math.min(100,b.pct)+'%';
+ bf.className='bar-fill'+(b.pct>=90?' danger':(b.pct>=75?' warn':''));
+ const svg=document.getElementById('netChart'), pts=d.exams||[];
+ if(!pts.length){ svg.innerHTML='<text x="160" y="60" text-anchor="middle" fill="#64748b" font-size="12">Henüz deneme kaydı yok</text>'; }
+ else {
+  const nets=pts.map(p=>p.net), mn=Math.min(...nets)-2, mx=Math.max(...nets)+2, rng=Math.max(1,mx-mn);
+  const coords=pts.map((p,i)=>[20+i*(280/Math.max(1,pts.length-1)), 90-(p.net-mn)/rng*70]);
+  const poly=coords.map(c=>c.join(',')).join(' ');
+  svg.innerHTML=`<polyline fill="none" stroke="#00ebff" stroke-width="2.5" points="${poly}"/>`+coords.map((c,i)=>`<circle cx="${c[0]}" cy="${c[1]}" r="3.5" fill="#00ebff"/><text x="${c[0]}" y="${c[1]-7}" text-anchor="middle" fill="#e2e8f0" font-size="9">${pts[i].net}</text>`).join('');
+ }
+ const hg=document.getElementById('heatGrid');
+ hg.innerHTML=(d.heatmap||[]).map(c=>`<div class="h-cell h-${c.level}" title="${c.date}: ${c.minutes} dk, ${c.habits} alışkanlık"></div>`).join('');
+ loadLogs();
+}
+async function checkHabit(name){ await api('/api/chat',{method:'POST',body:JSON.stringify({text:'/aliskanlik '+name})}); loadDashboard(); }
+async function loadLogs(){ const r=await api('/api/logs'); if(r.ok){ const d=await r.json(); document.getElementById('logBox').innerText=(d.logs||[]).join('\n')||'Log yok.'; } }
+
+function fillSettings(s){
+ if(!s)return;
+ document.getElementById('cfg_voice_tr').value=s.voice_tr||'tr-TR-AhmetNeural';
+ document.getElementById('cfg_voice_profile').value=s.voice_profile||'akici';
+ document.getElementById('cfg_reply_style').value=s.reply_style||'dengeli';
+ document.getElementById('cfg_lang_lock').value=s.lang_lock||'oto';
+ document.getElementById('cfg_theme').value=s.eye_theme||'camgobegi';
+ document.getElementById('cfg_shape').value=s.eye_shape||'kare';
+ document.getElementById('cfg_city').value=s.default_city||'Tarsus, Mersin';
+ document.getElementById('cfg_voice_en').value=s.voice_en||'en-US-AndrewNeural';
+ document.getElementById('cfg_rate').value=s.speech_rate_boost??20;
+ document.getElementById('cfg_pitch').value=s.voice_pitch||'+0Hz';
+ document.getElementById('cfg_weekly_target').value=s.weekly_target_min??2400;
+ document.getElementById('cfg_budget').value=s.monthly_budget_tl??5000;
+ document.getElementById('cfg_yks_date').value=s.yks_target_date||'2027-06-19 10:15';
+ document.getElementById('cfg_live_sleep').value=s.live_sleep_sec??300;
+ document.getElementById('cfg_ref_hr').value=s.reflection_hour??22;
+ document.getElementById('cfg_cloud').value=s.backup_cloud_dir||'';
+ document.getElementById('cfg_silent').checked=!!s.silent_mode;
+ document.getElementById('cfg_topmost').checked=!!s.always_on_top;
+ document.getElementById('cfg_bat').checked=!!s.battery_alerts;
+ document.getElementById('cfg_neuro').checked=!!s.neuro_enabled; document.getElementById('cfg_hand_track').checked=!!s.hand_tracking_enabled; document.getElementById('cfg_oled_eyes').checked=(s.oled_eyes_enabled!==false);
+}
+async function loadSettingsForm(){ if(!TOK)return; const r=await api('/api/settings'); if(!r.ok)return; const d=await r.json(); fillSettings(d.settings); cfgLoaded=true; }
+async function saveSettingsForm(){
+ const payload={
+  voice_tr:document.getElementById('cfg_voice_tr').value, voice_profile:document.getElementById('cfg_voice_profile').value,
+  reply_style:document.getElementById('cfg_reply_style').value, lang_lock:document.getElementById('cfg_lang_lock').value,
+  eye_theme:document.getElementById('cfg_theme').value, eye_shape:document.getElementById('cfg_shape').value,
+  default_city:document.getElementById('cfg_city').value.trim(), voice_en:document.getElementById('cfg_voice_en').value,
+  speech_rate_boost:parseInt(document.getElementById('cfg_rate').value||'20',10), voice_pitch:document.getElementById('cfg_pitch').value.trim(),
+  weekly_target_min:parseInt(document.getElementById('cfg_weekly_target').value||'2400',10),
+  monthly_budget_tl:parseFloat(document.getElementById('cfg_budget').value||'5000'),
+  yks_target_date:document.getElementById('cfg_yks_date').value.trim(),
+  live_sleep_sec:parseInt(document.getElementById('cfg_live_sleep').value||'300',10),
+  reflection_hour:parseInt(document.getElementById('cfg_ref_hr').value||'22',10),
+  backup_cloud_dir:document.getElementById('cfg_cloud').value.trim(),
+  silent_mode:document.getElementById('cfg_silent').checked, always_on_top:document.getElementById('cfg_topmost').checked,
+  battery_alerts:document.getElementById('cfg_bat').checked, neuro_enabled:document.getElementById('cfg_neuro').checked, hand_tracking_enabled:document.getElementById('cfg_hand_track').checked, oled_eyes_enabled:document.getElementById('cfg_oled_eyes').checked
+ };
+ const r=await api('/api/settings',{method:'POST',body:JSON.stringify({settings:payload})});
+ const sd=await r.json().catch(()=>({})); const sd=await r.json().catch(()=>({})); if(r.ok){ document.getElementById('cfgSt').innerText='Ayarlar kaydedildi.'; poll(); } else { document.getElementById('cfgSt').innerText='Kaydedilemedi ('+r.status+'): '+(sd.error||'Sunucu hatası'); } else { document.getElementById('cfgSt').innerText='Kaydedilemedi ('+r.status+'): '+(sd.error||'Sunucu hatası'); }
+}
+async function resetSettingsForm(){ const r=await api('/api/settings',{method:'POST',body:JSON.stringify({reset:true})}); if(r.ok){ const d=await r.json(); fillSettings(d.settings); document.getElementById('cfgSt').innerText='Varsayılana dönüldü.'; poll(); } }
+
+function drawLiveEyes(){
+ const c=document.getElementById('eyeCanvas'); if(!c)return;
+ const ctx=c.getContext('2d'), w=c.width, h=c.height, t=Date.now()/1000;
+ ctx.fillStyle='#080c12'; ctx.fillRect(0,0,w,h);
+ ctx.fillStyle=liveEye.theme;
+ const blink=(t%4.2)<0.14 || liveEye.mood==='uyuyan';
+ const lx=78, rx=178, cy=38, ew=36, eh=36;
+ if(blink){ ctx.fillRect(lx-ew/2,cy-2,ew,4); ctx.fillRect(rx-ew/2,cy-2,ew,4); }
+ else if(liveEye.shape==='yuvarlak'){ ctx.beginPath(); ctx.arc(lx,cy,18,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(rx,cy,18,0,Math.PI*2); ctx.fill(); }
+ else { ctx.fillRect(lx-ew/2,cy-eh/2,ew,eh); ctx.fillRect(rx-ew/2,cy-eh/2,ew,eh); }
+ if(liveEye.speaking){ for(let i=-3;i<=3;i++){ let bh=Math.round((Math.sin(t*16+i)*0.5+0.5)*12)+4; ctx.fillRect(w/2+i*11-3, 74-bh/2, 6, bh); } }
+}
+async function poll(){
+ if(!TOK)return;
+ try{
+  const r=await api('/api/state'); const ob=document.getElementById('offBanner');
+  if(!r.ok){ if(ob && r.status!==401) ob.style.display='block'; return; }
+  if(ob) ob.style.display='none';
+  const d=await r.json();
+  document.getElementById('stSub').innerText=`Model: ${d.model} | İfade: ${d.mood} | Profil: ${d.profile}`;
+  document.getElementById('pomoBadge').innerText=d.pomo;
+  document.getElementById('chWx').innerText='☁️ '+(d.weather||'Hava: -').slice(0,26);
+  document.getElementById('chTask').innerText='✅ Görev: '+((d.tasks||[]).length);
+  document.getElementById('chPomo').innerText='⏱ '+d.pomo;
+  document.getElementById('chSrs').innerText='🧠 Kart: '+(d.due_srs||0);
+  document.getElementById('chDnd').style.display=d.dnd?'inline-block':'none';
+  if(d.alerts && d.alerts.length) d.alerts.forEach(a=>notifyUser(a));
+  document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('active', b.dataset.m===d.mode));
+  liveEye={theme:themeHex[d.settings?.eye_theme]||'#00ebff', shape:d.settings?.eye_shape||'kare', mood:d.mood||'normal', speaking:!!d.speaking};
+  if(!cfgLoaded && d.settings){ fillSettings(d.settings); cfgLoaded=true; }
+  const sh=JSON.stringify(d.sessions||[]);
+  if(sh!==lastSessHash){ lastSessHash=sh; const sel=document.getElementById('sessSel'); if(sel) sel.innerHTML=(d.sessions||[]).map(s=>`<option value="${s.id}" ${s.active?'selected':''}>${s.pinned?'📌 ':''}[${escHtml(s.group)}] ${escHtml(s.title)}</option>`).join(''); }
+  const th=JSON.stringify(d.tasks||[]);
+  if(th!==lastTaskHash){ lastTaskHash=th; document.getElementById('taskList').innerHTML=(d.tasks||[]).map(t=>`<div class="t-item"><span>#${t.id} ${escHtml(t.title)}</span><button onclick="doneTaskMobile(${t.id})" style="padding:4px 9px">✓</button></div>`).join(''); }
+  const h=JSON.stringify(d.msgs||[]);
+  if(h!==lastHash){ lastHash=h; const box=document.getElementById('chatBox'); box.innerHTML=(d.msgs||[]).map(m=>`<div class="${m.role==='user'?'m-u':'m-a'}"><b>${m.role==='user'?'Sen':'Jarvis'}:</b> ${renderMd(m.text)}</div>`).join(''); box.scrollTop=box.scrollHeight; }
+ }catch(e){ const ob=document.getElementById('offBanner'); if(ob) ob.style.display='block'; }
+}
+setInterval(drawLiveEyes, 75);
+setInterval(()=>{ if(!sseConnected && TOK) poll(); }, 4000);
+
+function connectSSE(){
+ if(!window.EventSource || !TOK) return;
+ if(sseTimer){ clearTimeout(sseTimer); sseTimer=null; }
+ if(lastEs){ try{lastEs.close();}catch(e){} lastEs=null; }
+ const es=new EventSource('/api/stream?token='+encodeURIComponent(TOK));
+ lastEs=es;
+ es.onopen=()=>{
+  sseConnected=true; sseBackoff=3000;
+  const ob=document.getElementById('offBanner'); if(ob) ob.style.display='none';
+  poll();
+ };
+ es.onmessage=()=>poll();
+ es.onerror=()=>{
+  sseConnected=false;
+  try{es.close();}catch(e){}
+  if(lastEs===es) lastEs=null;
+  const ob=document.getElementById('offBanner'); if(ob) ob.style.display='block';
+  sseTimer=setTimeout(connectSSE, sseBackoff);
+  sseBackoff=Math.min(30000, sseBackoff*2);
+ };
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible' && TOK && !sseConnected){ sseBackoff=3000; connectSSE(); poll(); }
+});
+window.addEventListener('online',()=>{
+ if(TOK){ sseBackoff=3000; connectSSE(); poll(); }
+});
+window.addEventListener('offline',()=>{
+ sseConnected=false;
+ const ob=document.getElementById('offBanner'); if(ob) ob.style.display='block';
+});
+</script><script src="/i18n_ui.js"></script>
+</body></html>
+

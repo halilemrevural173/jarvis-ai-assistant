@@ -1,0 +1,16 @@
+google-genai
+pillow
+pygame
+pyaudio
+pypdf
+requests
+websockets
+edge-tts
+psutil
+pywebview
+pystray
+# Opsiyonel: el hareketi kontrolu & wake-word
+# opencv-python
+# mediapipe
+# openwakeword
+# numpy

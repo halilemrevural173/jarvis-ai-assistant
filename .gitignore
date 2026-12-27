@@ -1,0 +1,54 @@
+# --- Gizli Anahtarlar & Yerel Ayarlar ---
+.env
+.env.*
+!.env.example
+secrets.dpapi
+auth_state.json
+auth_state.json.tmp
+robot_settings.json
+mcp_servers.json
+gs_fixtures.json
+*.pem
+*.key
+
+# --- Veritabani & Calisma Zamani ---
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# --- Loglar, Raporlar & Yedekler ---
+logs/
+gunlukler/
+hata_raporlari/
+_arsiv_yedek/
+yedekler/
+backups/
+snapshots/
+*.bak
+*.bak_enc
+*.bak_*
+*.log
+
+# --- Gecici Ciktilar, Yuklemeler & Kullanici Dosyalari ---
+ders_notlari/
+ekran_goruntuleri/
+gelen_dosyalar/
+sohbet_ciktilari/
+voice_cache/
+screenshots/
+exports/
+uploads/
+notlarim.md
+
+# --- Build & Python ---
+_build_exe/
+dist/
+build/
+*.exe
+*.spec
+__pycache__/
+*.py[cod]
+.venv/
+venv/

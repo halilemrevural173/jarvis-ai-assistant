@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "local_notes": {
+      "command": "python",
+      "args": [
+        "mcp_notes_server.py"
+      ],
+      "enabled": true
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./notes"
+      ],
+      "enabled": false
+    },
+    "fetch_web": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-fetch"
+      ],
+      "enabled": false
+    }
+  }
+}
