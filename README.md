@@ -1,3 +1,5 @@
+<img width="1917" height="1022" alt="Ekran görüntüsü 2026-12-27 233121" src="https://github.com/user-attachments/assets/ef3bb403-7790-4886-a9f7-bb19ebdda6fb" />
+<img width="1917" height="1022" alt="Ekran görüntüsü 2026-12-27 233121" src="https://github.com/user-attachments/assets/0a9d5107-81fe-4a6b-9997-ae5258a541dd" />
 # Jarvis / Robot Core (v35.7)
 
 A modular Python AI assistant for desktop, mobile control panel (PWA), and a future ESP32 robot body — featuring multi-tier LLM routing (Gemini + local Ollama fallback), natural streaming TTS with barge-in, RAG study memory, MCP support, and live sports/F1 alerts.
