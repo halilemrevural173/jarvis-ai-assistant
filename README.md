@@ -1,58 +1,68 @@
 # Jarvis / Robot Core (v35.7)
 
-Kişisel bilgisayar, mobil kontrol paneli ve gelecekteki ESP32 robot gövdesi için modüler Python yapay zeka asistanı.
+A modular Python AI assistant for desktop, mobile control panel (PWA), and a future ESP32 robot body — featuring multi-tier LLM routing (Gemini + local Ollama fallback), natural streaming TTS with barge-in, RAG study memory, MCP support, and live sports/F1 alerts.
 
-## Öne Çıkan Özellikler
-- **Çok Kademeli AI Yönlendirici (`ai_router.py` + `local_router.py`):** Gemini API anahtar rotasyonu, model geri çekilme (backoff), 0 ms yerel komutlar ve internet/kota kesintisinde yerel `gemma3:4b` (Ollama) yedeği.
-- **Doğal Ses & Barge-in (`audio.py` + `gemini_tts.py` + `streaming_tts.py` + `barge_in.py`):** Cümle bazlı Gemini TTS (`x-goog-api-key` başlığı), `edge-tts` ve çevrimdışı Windows SAPI fallback; nesil sayacıyla yarışsız ses kesme.
-- **Güvenlik & Ayar Mimarisi (`settings.py` + `security.py`):** Tek kaynaklı ayar/durum yönetimi, yerel `.env` okuyucu, PBKDF2-SHA256 PIN doğrulama, kilitlenme (lockout), SHA-256 oturum belirteçleri, SSRF koruması ve gizli veri maskeleme.
-- **Canlı Spor & F1 Takibi (`sports_live.py` + `proactive_rules.py`):** Galatasaray maçlarında gol, kırmızı kart, devre arası/ikinci devre, uzatma, penaltı ve maç sonu bildirimleri; 6 saat önbellekli F1 takvimi.
-- **Mobil & Masaüstü Kontrol Paneli (`web_server.py` + `web/`):** SSE destekli canlı bildirimler, QR bağlantı, PWA desteği (`http://<yerel-ip>:8766`) ve `pywebview` masaüstü arayüzü.
-- **Hafıza, Ders Notu RAG & MCP (`memory.py` + `rag.py` + `plugins_mgr.py` + `mcp_notes_server.py`):** SQLite WAL + FTS5 + `float32` BLOB vektör araması, SM-2 tekrar kartları, eklenti ve MCP stdio sunucu köprüsü.
-- **Hata Bekçisi & ESP32 (`self_heal.py` + `esp32_protocol.py` + `body_bridge.py`):** Circuit breaker (`/api/self_heal`), WebSocket gövde köprüsü ve standart JSON durum paketi (`/api/esp32`).
+> **Quick Download (Windows):** You can download the ready-to-run portable `.exe` from the [Releases (v35.7)](https://github.com/halilemrevural173/jarvis-ai-assistant/releases/latest) page.
 
-## Hızlı Kurulum ve Çalıştırma
+## Key Features
+- **Multi-Tier AI Router (`ai_router.py` + `local_router.py`):** Gemini API key rotation, model backoff, 0 ms local commands, and automatic offline fallback to local `gemma3:4b` (Ollama) during outages or quota limits.
+- **Natural Voice & Barge-in (`audio.py` + `gemini_tts.py` + `streaming_tts.py` + `barge_in.py`):** Sentence-level Gemini TTS (`x-goog-api-key` header), `edge-tts`, and offline Windows SAPI fallback with race-free generation-counter barge-in.
+- **Security & Settings Architecture (`settings.py` + `security.py`):** Single-source settings/state management, local `.env` loader, PBKDF2-SHA256 PIN verification, brute-force lockout, SHA-256 session tokens, SSRF protection, and secret masking.
+- **Live Sports & F1 Tracking (`sports_live.py` + `proactive_rules.py`):** Real-time Galatasaray match alerts (goals, red cards, halftime/second half, extra time, penalties, full time) and a 6-hour cached F1 calendar.
+- **Mobile & Desktop Control Panel (`web_server.py` + `web/`):** SSE live notifications, QR code pairing, PWA support (`http://<local-ip>:8766`), and `pywebview` desktop UI.
+- **Memory, Study-Note RAG & MCP (`memory.py` + `rag.py` + `plugins_mgr.py` + `mcp_notes_server.py`):** SQLite WAL + FTS5 + `float32` BLOB vector search, SM-2 spaced repetition flashcards, plugin loader, and MCP stdio server bridge.
+- **Self-Healing & ESP32 (`self_heal.py` + `esp32_protocol.py` + `body_bridge.py`):** Circuit breaker (`/api/self_heal`), WebSocket body bridge, and standardized JSON state packet (`/api/esp32`).
 
-### 1. Ortamı Hazırla
+## Quick Start (From Source)
+
+### 1. Set Up the Environment
 ```powershell
-git clone <repo-url>
-cd Jarvis-GitHub
+git clone [https://github.com/halilemrevural173/jarvis-ai-assistant.git](https://github.com/halilemrevural173/jarvis-ai-assistant.git)
+cd jarvis-ai-assistant
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 2. Gizli Anahtarları Tanımla
-`.env.example` dosyasını `.env` olarak kopyalayıp kendi anahtarlarını gir (`.env` dosyası `.gitignore` ile korunur):
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and fill in your keys (`.env` is ignored by `.gitignore`):
 ```powershell
 Copy-Item .env.example .env
 ```
-Gerekli/opsiyonel değişkenler:
-- `GEMINI_API_KEY` veya `JARVIS_API_KEYS`
-- `API_SPORTS_KEY` (canlı Galatasaray & F1 verisi için)
-- `JARVIS_WEB_PIN` (boş bırakılırsa ilk açılışta rastgele 6 haneli PIN üretilir)
+Required/optional variables:
+- `GEMINI_API_KEY` or `JARVIS_API_KEYS`
+- `API_SPORTS_KEY` (for live Galatasaray & F1 data)
+- `JARVIS_WEB_PIN` (a random 6-digit PIN is generated on first launch if left empty)
 - `JARVIS_WS_TOKEN` / `JARVIS_WEBHOOK_TOKEN`
 
-### 3. Çalıştır
+### 3. Run
 ```powershell
 python main.py
-# veya
+# or
 .\JarvisBaslat.bat
 ```
 
-### 4. Tek Tıkla `.exe` Oluşturma (Opsiyonel)
+### 4. Build Portable `.exe` (Optional)
 ```powershell
 pip install pyinstaller
 python build_exe.py
 ```
-Oluşan `Jarvis.exe` dosyasını çalıştırırken `.env`, `robot_memory.db` ve diğer yerel veri dosyalarını aynı klasörde tutun.
+Keep `.env`, `robot_memory.db`, and other local data files in the same folder when running `Jarvis.exe`.
 
-## Testler
+## Tests
 ```powershell
 python -m unittest -v test_asama2.py test_asama3_rag.py test_asama4.py
 python test_suite.py
 python self_diag.py
 ```
 
-## Güvenlik Notu
-- Gerçek API anahtarlarını, `secrets.dpapi`, `auth_state.json`, `robot_settings.json`, `robot_memory.db`, `mcp_servers.json` ve `.env` dosyalarını hiçbir zaman GitHub'a yüklemeyin.
+## Security Note
+- Never commit real API keys, `secrets.dpapi`, `auth_state.json`, `robot_settings.json`, `robot_memory.db`, `mcp_servers.json`, or `.env` to GitHub.
+
+---
+
+### Türkçe Özet
+Kişisel bilgisayar, mobil kontrol paneli (PWA) ve gelecekteki ESP32 robot gövdesi için modüler Python yapay zeka asistanı. Hazır Windows sürümünü [Releases (v35.7)](https://github.com/halilemrevural173/jarvis-ai-assistant/releases/latest) sayfasından indirip `.env.example` dosyasının adını `.env` yaparak kendi API anahtarlarınızla çalıştırabilirsiniz.
+
+## License
+Released under the [MIT License](LICENSE).
