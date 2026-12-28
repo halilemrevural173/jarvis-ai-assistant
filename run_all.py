@@ -56,6 +56,14 @@ def run_cmd(args: list[str], cwd: Path = BASE_DIR) -> int:
     env = os.environ.copy()
     env.setdefault("PYTHONIOENCODING", "utf-8")
     env["PYTHONUNBUFFERED"] = "1"
+    if getattr(sys, "frozen", False):
+        import runpy
+        sys.argv = list(args)
+        try:
+            runpy.run_path(str(cwd / args[0]), run_name="__main__")
+            return 0
+        except SystemExit as e:
+            return e.code if isinstance(e.code, int) else 0
     proc = subprocess.run([sys.executable, "-u", *args], cwd=str(cwd), env=env)
     return proc.returncode
 
