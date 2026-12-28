@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -562,7 +562,7 @@ async function saveSettingsForm(){
   battery_alerts:document.getElementById('cfg_bat').checked, neuro_enabled:document.getElementById('cfg_neuro').checked, hand_tracking_enabled:document.getElementById('cfg_hand_track').checked, oled_eyes_enabled:document.getElementById('cfg_oled_eyes').checked
  };
  const r=await api('/api/settings',{method:'POST',body:JSON.stringify({settings:payload})});
- const sd=await r.json().catch(()=>({})); const sd=await r.json().catch(()=>({})); if(r.ok){ document.getElementById('cfgSt').innerText='Ayarlar kaydedildi.'; poll(); } else { document.getElementById('cfgSt').innerText='Kaydedilemedi ('+r.status+'): '+(sd.error||'Sunucu hatası'); } else { document.getElementById('cfgSt').innerText='Kaydedilemedi ('+r.status+'): '+(sd.error||'Sunucu hatası'); }
+ const sd=await r.json().catch(()=>({})); if(r.ok){ document.getElementById('cfgSt').innerText='Ayarlar kaydedildi.'; poll(); } else { document.getElementById('cfgSt').innerText='Kaydedilemedi ('+r.status+'): '+(sd.error||'Sunucu hatası'); }
 }
 async function resetSettingsForm(){ const r=await api('/api/settings',{method:'POST',body:JSON.stringify({reset:true})}); if(r.ok){ const d=await r.json(); fillSettings(d.settings); document.getElementById('cfgSt').innerText='Varsayılana dönüldü.'; poll(); } }
 
@@ -640,4 +640,5 @@ window.addEventListener('offline',()=>{
 });
 </script><script src="/i18n_ui.js"></script>
 </body></html>
+
 
