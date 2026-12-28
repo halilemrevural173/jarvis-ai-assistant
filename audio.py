@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Robot Core v35.5 — Seslendirme (Aşama 3: Nesil Sayacıyla Yarışsız İptal + Thread-Safe WakeWord)."""
 
 import os
@@ -737,7 +737,7 @@ class WakeWordWatcher:
                     pass
 
 
-# --- v35.7 Barge-in & Streaming TTS Koprusu ---
+# --- v35.8 Barge-in & Streaming TTS Koprusu ---
 try:
     from barge_in import BargeInController as _BargeInController
     barge_in_coord = _BargeInController()

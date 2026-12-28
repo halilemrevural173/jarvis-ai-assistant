@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
-"""Robot Core v35.7 — pywebview Masaüstü Arayüzü (Tkinter yerine)."""
+﻿# -*- coding: utf-8 -*-
+"""Robot Core v35.8 — pywebview Masaüstü Arayüzü (Tkinter yerine)."""
 
 import json
 import threading

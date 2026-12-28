@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Robot Core v35.6 — plugins/ Dinamik Eklenti Sistemi + MCP İstemci Köprüsü."""
 
 import importlib.util
@@ -140,7 +140,7 @@ class McpStdioClient:
                 {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {},
-                    "clientInfo": {"name": "robot_core", "version": "35.7"},
+                    "clientInfo": {"name": "robot_core", "version": "35.8"},
                 },
                 timeout=timeout,
             )
