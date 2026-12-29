@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 Robot Core v35.8 — Birleşik Başlatıcı (Launcher)
 Aynı klasördeki modülleri tek noktadan yönetir, bağımlılıkları kontrol eder,
@@ -29,6 +29,7 @@ CORE_MODULES = [
     "oled_worker",
     "web_server",
     "desktop_ui",
+    "hand_gesture",
 ]
 
 
@@ -44,7 +45,14 @@ def check_modules() -> tuple[list[str], list[str]]:
     return present, missing
 
 
-def is_port_open(host: str, port: int, timeout: float = 0.5) -> bool:
+def is_port_open(host: str, port: int, timeout: float = 0.5, udp: bool = False) -> bool:
+    if udp:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.bind((host, port))
+            return False
+        except OSError:
+            return True
     try:
         with socket.create_connection((host, port), timeout=timeout):
             return True
@@ -84,8 +92,8 @@ def main() -> int:
         print(f"Bulunan modüller ({len(present)}/{len(CORE_MODULES)}): {', '.join(present)}")
         if missing:
             print(f"Eksik modüller: {', '.join(missing)}")
-        for name, port in [("WebSocket (ESP32)", 8765), ("HTTP/PWA", 8766), ("OLED UDP", 8769)]:
-            status = "AÇIK/KULLANIMDA" if is_port_open("127.0.0.1", port) else "BOŞ"
+        for name, port, is_udp in [("WebSocket (ESP32)", 8765, False), ("HTTP/PWA", 8766, False), ("OLED UDP", 8769, True)]:
+            status = "AÇIK/KULLANIMDA" if is_port_open("127.0.0.1", port, udp=is_udp) else "BOŞ"
             print(f" - {name} [{port}]: {status}")
         return 0 if not missing else 1
 

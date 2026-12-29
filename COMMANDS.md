@@ -1,0 +1,76 @@
+# Yerel Komut Tetikleyicileri (`COMMANDS.md`)
+
+Toplam tespit edilen tetikleyici: **72**
+
+- `ajanlar:`
+- `akis calistir:`
+- `akış çalıştır:`
+- `aliskanlik kaydet:`
+- `alışkanlık kaydet:`
+- `anlamsal ara `
+- `anlamsal ara:`
+- `anlamsal kaydet:`
+- `bilgi tabaninda ara `
+- `bilgi tabanında ara `
+- `bolme plani:`
+- `bölme planı:`
+- `calisma bellegi:`
+- `cekirdek bellek:`
+- `coklu ajan:`
+- `denetim:`
+- `diff:`
+- `doktor:`
+- `dosyalarda ara `
+- `dry-run:`
+- `gorev planla `
+- `gozler mutlu`
+- `gozler normal`
+- `grafikte ara `
+- `grafikte ara:`
+- `görev planla `
+- `gözler mutlu`
+- `gözler normal`
+- `hatirla:`
+- `hatırla:`
+- `hedef:`
+- `hesapla:`
+- `izin kontrol:`
+- `kod calistir:`
+- `kod çalıştır:`
+- `kuyruga ekle:`
+- `kuyruğa ekle:`
+- `makro:`
+- `not al `
+- `not al:`
+- `not ara:`
+- `not ekle `
+- `not kaydet:`
+- `notlarda ara `
+- `oz-elestiri:`
+- `planla:`
+- `pomo başlat`
+- `pomo durdur`
+- `pomodoro başlat`
+- `pomodoro durdur`
+- `py:`
+- `react:`
+- `rollback:`
+- `sandbox:`
+- `sesi ac`
+- `sesi aç`
+- `sesi kapat`
+- `sessiz mod`
+- `simule et:`
+- `simüle et:`
+- `snapshot:`
+- `split plan:`
+- `swarm:`
+- `telefona gonder `
+- `telefona gönder `
+- `telegrama gonder `
+- `telegrama gönder `
+- `workflow:`
+- `çalışma belleği:`
+- `çekirdek bellek:`
+- `çoklu ajan:`
+- `öz-eleştiri:`

@@ -161,6 +161,48 @@
     border: 1px solid var(--panel-border); display: flex; flex-direction: column; gap: 12px; text-align: center;
   }
   .err { color: #fda4af; font-size: 12px; min-height: 16px; }
+
+  /* jarvis-ui-polish */
+  * { scrollbar-width: thin; scrollbar-color: rgba(56, 189, 248, 0.25) transparent; }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.25); border-radius: 999px; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(0, 235, 255, 0.45); }
+  .session-item { transition: border-color 0.12s, background 0.12s; }
+  .session-item.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    box-shadow: inset 3px 0 0 var(--accent);
+    font-weight: 600;
+    color: #fff;
+  }
+  .task-item { border-left: 2px solid transparent; transition: border-color 0.12s, background 0.12s; }
+  .task-item:hover { border-left-color: var(--ok); background: rgba(34, 197, 94, 0.08); }
+  .task-item button { padding: 3px 8px; border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+  .task-item button:hover { background: rgba(34, 197, 94, 0.22); color: #fff; }
+  .empty-state {
+    padding: 14px 12px;
+    border: 1px dashed var(--panel-border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .empty-chat {
+    margin: auto;
+    max-width: 420px;
+    padding: 22px 24px;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 11px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--panel-border);
+    color: var(--accent);
+    font-family: Consolas, monospace;
+  }
 </style>
 </head>
 <body>
@@ -179,7 +221,8 @@
     <button onclick="openCommandPanel()" title="Web Komuta Merkezi (/command)">Komuta</button>
     <button onclick="openSettingsModal()" title="Ayarlar">Ayarlar</button>
     <button class="danger" onclick="estop()">Sus</button>
-    <button onclick="logout()">Çıkış</button>
+    <button onclick="logout()" title="Oturumu kilitle ve PIN ekranına dön">Kilitle</button>
+ <button class="danger" onclick="quitApp()" title="Uygulamayı tamamen kapat">Kapat</button>
   </div>
 </header>
 
@@ -207,8 +250,8 @@
     <div class="card">
       <div class="section-title">Medya &amp; Araçlar</div>
       <div class="row">
-        <button onclick="runCmd('/medya_duraklat')" title="Oynat / Duraklat">⏯ Oynat/Dur</button>
-        <button onclick="runCmd('/medya_sonraki')" title="Sonraki Parça">⏭ Sonraki</button>
+        <button onclick="runCmd('/medya play_pause')" title="Oynat / Duraklat">⏯ Oynat/Dur</button>
+        <button onclick="runCmd('/sonraki')" title="Sonraki Parça">⏭ Sonraki</button>
       </div>
       <div class="row">
         <button onclick="runCmd('/pano')" title="Panodaki metni incele">Pano✨</button>
@@ -240,7 +283,7 @@
       <div class="section-title">Göz / Durum</div>
       <div class="row">
         <button onclick="quickMood('normal')">Normal</button>
-        <button onclick="quickMood('happy')">Mutlu</button>
+        <button onclick="quickMood('mutlu')">Mutlu</button>
         <button onclick="quickMood('focus')">Odak</button>
       </div>
     </div>
@@ -366,24 +409,24 @@
       <label style="display:flex;flex-direction:column;gap:4px">Live Uyku (sn)
         <input id="d_live_sleep" type="number" min="30" max="3600" />
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Yans?tma Saati
+      <label style="display:flex;flex-direction:column;gap:4px">Yansıtma Saati
         <input id="d_ref_hr" type="number" min="0" max="23" />
       </label>
-      <label style="display:flex;flex-direction:column;gap:4px">Bulut Yedek Klas?r?
+      <label style="display:flex;flex-direction:column;gap:4px">Bulut Yedek Klasörü
         <input id="d_cloud" type="text" placeholder="OneDrive / GDrive" />
       </label>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-top:4px">
       <label class="row" style="gap:6px;cursor:pointer"><input id="d_silent" type="checkbox" /> Sessiz Mod</label>
-      <label class="row" style="gap:6px;cursor:pointer"><input id="d_topmost" type="checkbox" /> ?stte Tut</label>
-      <label class="row" style="gap:6px;cursor:pointer"><input id="d_bat" type="checkbox" /> Pil Uyar?s?</label>
-      <label class="row" style="gap:6px;cursor:pointer"><input id="d_neuro" type="checkbox" /> N?roendokrin</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_topmost" type="checkbox" /> Üstte Tut</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_bat" type="checkbox" /> Pil Uyarısı</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_neuro" type="checkbox" /> Nöroendokrin</label>
       <label class="row" style="gap:6px;cursor:pointer"><input id="d_hand" type="checkbox" /> El Takibi</label>
-      <label class="row" style="gap:6px;cursor:pointer"><input id="d_oled" type="checkbox" /> OLED G?z Ekran?</label>
+      <label class="row" style="gap:6px;cursor:pointer"><input id="d_oled" type="checkbox" /> OLED Göz Ekranı</label>
     </div>
     <div class="row" style="justify-content:center;margin-top:8px">
       <button onclick="saveDesktopSettings()">Kaydet</button>
-      <button class="warn" onclick="resetDesktopSettings()">Varsay?lan</button>
+      <button class="warn" onclick="resetDesktopSettings()">Varsayılan</button>
       <button class="danger" onclick="closeSettingsModal()">Kapat</button>
     </div>
   </div>
@@ -440,11 +483,11 @@ function showToast(text, kind = "info") {
 async function api(path, opts = {}) {
   const res = await fetch(path, {
     credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+    headers: { "Content-Type": "application/json", ...(window.__JARVIS_TOKEN ? { "Authorization": "Bearer " + window.__JARVIS_TOKEN } : {}), ...(opts.headers || {}) },
     ...opts,
   });
   if (res.status === 401) {
-    if (window.pywebview?.api?.close_app) { window.pywebview.api.close_app(); return; }
+    console.warn("[UI] 401 alındı, uygulama kapatılmıyor.");
     document.getElementById("authOverlay").style.display = "flex";
     throw new Error("unauthorized");
   }
@@ -475,11 +518,25 @@ async function login() {
   }
 }
 
+
+async function quitApp() {
+  try { if (sse) { sse.close(); sse = null; } } catch (_) {}
+  try {
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.quit === "function") {
+      await window.pywebview.api.quit();
+      return;
+    }
+  } catch (_) {}
+  try { await api("/api/shutdown", { method: "POST" }); } catch (_) {}
+  try { window.close(); } catch (_) {}
+}
+
 async function logout() {
   try { await api("/api/logout", { method: "POST" }); } catch (_) {}
   if (sse) { sse.close(); sse = null; }
-  if (window.pywebview?.api?.close_app) { window.pywebview.api.close_app(); return; }
+  window.__JARVIS_TOKEN = "";
   document.getElementById("authOverlay").style.display = "flex";
+  showToast("Oturum kapatıldı.");
 }
 
 function connectStream() {
@@ -491,8 +548,14 @@ function connectStream() {
   };
 }
 
+let _lastMsgsSig = "";
 function renderMessages(msgs = []) {
   const el = document.getElementById("chat");
+  if (!el) return;
+  const sig = JSON.stringify(msgs.map(m => [m.role || "", m.content || m.text || ""]));
+  if (sig === _lastMsgsSig) return;
+  const nearBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) < 80;
+  _lastMsgsSig = sig;
   el.innerHTML = "";
   msgs.forEach(m => {
     const div = document.createElement("div");
@@ -500,7 +563,7 @@ function renderMessages(msgs = []) {
     div.textContent = m.content || m.text || "";
     el.appendChild(div);
   });
-  el.scrollTop = el.scrollHeight;
+  if (nearBottom) el.scrollTop = el.scrollHeight;
 }
 
 let _lastSessionsSig = "";
@@ -510,12 +573,16 @@ function renderSessions(sessions = []) {
   const sig = JSON.stringify(sessions.map(s => [s.id, s.title, !!s.active, !!s.pinned]));
   if (sig === _lastSessionsSig) return;
   _lastSessionsSig = sig;
+  if (!sessions.length) {
+    el.innerHTML = '<div class="empty-state">Henüz sohbet yok.<br>+ Yeni ile başlat.</div>';
+    return;
+  }
   el.innerHTML = "";
   sessions.forEach(s => {
     const div = document.createElement("div");
     div.className = "session-item" + (s.active ? " active" : "");
     div.dataset.sid = String(s.id);
-    div.textContent = (s.pinned ? "?? " : "") + (s.title || ("Oturum #" + s.id));
+    div.textContent = (s.pinned ? "📌 " : "") + (s.title || ("Oturum #" + s.id));
     el.appendChild(div);
   });
 }
@@ -535,19 +602,23 @@ function renderSessions(sessions = []) {
         body: JSON.stringify({ action: "select", id: sid }),
       });
       if (!res || res.ok === false) {
-        showToast((res && res.error) || "Sohbet degistirilemedi.", "err");
+        showToast((res && res.error) || "Sohbet değiştirilemedi.", "err");
         return;
       }
       _lastSessionsSig = "";
       await refreshState();
     } catch (err) {
-      showToast("Sohbet acilirken hata olustu.", "err");
+      showToast("Sohbet açılırken hata oluştu.", "err");
     }
   });
 })();
 
 function renderTasks(tasks = []) {
   const el = document.getElementById("tasksList");
+  if (!tasks.length) {
+    el.innerHTML = '<div class="empty-state">Açık görev yok.</div>';
+    return;
+  }
   el.innerHTML = "";
   tasks.forEach(t => {
     const div = document.createElement("div");
@@ -645,18 +716,28 @@ async function quickMood(mood) {
 }
 
 async function toggleMute() {
+  const prev = isMuted;
   isMuted = !isMuted;
   const bm = document.getElementById("btnMute");
   bm.textContent = isMuted ? "🔇 Sessizde" : "Sessiz";
   bm.classList.toggle("active", isMuted);
   try {
-    await api("/api/chat", { method: "POST", body: JSON.stringify({ text: isMuted ? "/sessiz ac" : "/sessiz kapat" }) });
+    await api("/api/settings", {
+      method: "POST",
+      body: JSON.stringify({ settings: { silent_mode: isMuted } }),
+    });
     showToast(isMuted ? "Sessiz mod açıldı." : "Sessiz mod kapatıldı.");
-  } catch (_) {}
+  } catch (_) {
+    isMuted = prev;
+    bm.textContent = isMuted ? "🔇 Sessizde" : "Sessiz";
+    bm.classList.toggle("active", isMuted);
+    showToast("Sessiz mod değiştirilemedi.", "err");
+  }
 }
 
 function openCommandPanel() {
-  const url = window.location.origin + "/command";
+  const q = window.__JARVIS_TOKEN ? ("?token=" + encodeURIComponent(window.__JARVIS_TOKEN)) : "";
+  const url = window.location.origin + "/command" + q;
   window.open(url, "_blank", "noopener");
 }
 
@@ -695,27 +776,39 @@ function hideSlashPopup() {
   document.getElementById("slashPopup").style.display = "none";
 }
 
+let _slashIdx = -1;
 function updateSlashPopup() {
   const inp = document.getElementById("msgInput");
   const val = inp.value;
   const popup = document.getElementById("slashPopup");
   if (!val.startsWith("/")) {
+    _slashIdx = -1;
     hideSlashPopup();
     return;
   }
   const q = val.toLowerCase();
   const matches = SLASH_COMMANDS.filter(c => c.cmd.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
   if (!matches.length) {
+    _slashIdx = -1;
     hideSlashPopup();
     return;
   }
+  _slashIdx = 0;
   popup.innerHTML = "";
-  matches.forEach(m => {
+  matches.forEach((m, i) => {
     const div = document.createElement("div");
-    div.className = "slash-item";
-    div.innerHTML = `<strong>${m.cmd}</strong><span class="desc">${m.desc}</span>`;
+    div.className = "slash-item" + (i === 0 ? " sel" : "");
+    div.dataset.cmd = m.cmd;
+    const st = document.createElement("strong");
+    st.textContent = m.cmd;
+    const sp = document.createElement("span");
+    sp.className = "desc";
+    sp.textContent = m.desc;
+    div.appendChild(st);
+    div.appendChild(sp);
     div.onclick = () => {
       inp.value = m.cmd;
+      _slashIdx = -1;
       hideSlashPopup();
       inp.focus();
     };
@@ -726,7 +819,33 @@ function updateSlashPopup() {
 
 document.getElementById("msgInput").addEventListener("input", updateSlashPopup);
 document.getElementById("msgInput").addEventListener("keydown", (e) => {
-  if (e.key === "Escape") hideSlashPopup();
+  const popup = document.getElementById("slashPopup");
+  if (popup.style.display !== "flex") return;
+  const items = popup.querySelectorAll(".slash-item");
+  if (!items.length) return;
+  if (e.key === "Escape") {
+    _slashIdx = -1;
+    hideSlashPopup();
+    return;
+  }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    items.forEach(el => el.classList.remove("sel"));
+    _slashIdx = (e.key === "ArrowDown")
+      ? (_slashIdx + 1) % items.length
+      : (_slashIdx - 1 + items.length) % items.length;
+    items[_slashIdx].classList.add("sel");
+    items[_slashIdx].scrollIntoView({ block: "nearest" });
+    return;
+  }
+  if ((e.key === "Enter" || e.key === "Tab") && _slashIdx >= 0 && items[_slashIdx]) {
+    if (e.key === "Tab" || document.getElementById("msgInput").value !== items[_slashIdx].dataset.cmd) {
+      e.preventDefault();
+      document.getElementById("msgInput").value = items[_slashIdx].dataset.cmd;
+      _slashIdx = -1;
+      hideSlashPopup();
+    }
+  }
 });
 
 document.getElementById("modeSelect").addEventListener("change", async (e) => {
@@ -734,9 +853,10 @@ document.getElementById("modeSelect").addEventListener("change", async (e) => {
   await refreshState();
 });
 
+window.onDesktopReady = () => { refreshState().then(() => connectStream()).catch(() => {}); };
 refreshState().then(() => connectStream()).catch(() => {});
 </script>
-<script src="/i18n_ui.js"></script>
+
 
 <script>
 
@@ -834,6 +954,51 @@ async function resetDesktopSettings() {
   }
 }
 </script>
-<script src="/i18n_ui.js"></script>
+<script src="/i18n_ui.js">
+// jarvis-kbd-shortcuts
+document.addEventListener("keydown", (e) => {
+  const key = (e.key || "").toLowerCase();
+  if (key === "escape") {
+    if (typeof closeQrModal === "function") closeQrModal();
+    if (typeof closeSettingsModal === "function") closeSettingsModal();
+    if (typeof hideSlashPopup === "function") hideSlashPopup();
+    return;
+  }
+  if (e.ctrlKey && !e.altKey) {
+    if (key === "k") {
+      e.preventDefault();
+      const inp = document.getElementById("msgInput");
+      if (inp) { inp.focus(); inp.select(); }
+    } else if (key === "n") {
+      e.preventDefault();
+      if (typeof newSession === "function") newSession();
+    } else if (key === "m") {
+      e.preventDefault();
+      if (typeof toggleMute === "function") toggleMute();
+    }
+  }
+});
+</script>
+
+<div id="jarvis-macro-bar" style="position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;background:rgba(15,18,24,0.88);padding:8px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;backdrop-filter:blur(8px);font-family:system-ui,sans-serif;">
+  <button onclick="jarvisQuickCmd('çalışma moduna geç')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;">Çalışma</button>
+  <button onclick="jarvisQuickCmd('mola moduna geç')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;">Mola</button>
+  <button onclick="jarvisQuickCmd('oyun moduna geç')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;">Oyun</button>
+  <button onclick="jarvisQuickCmd('odak modunu aç')" style="background:#0f766e;color:#f8fafc;border:1px solid #14b8a6;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;">Odak Aç</button>
+  <button onclick="jarvisQuickCmd('tam durum')" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;">Telemetri</button>
+  <button onclick="jarvisQuickCmd('kapanış rutini')" style="background:#7f1d1d;color:#fecaca;border:1px solid #991b1b;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;">Kapanış</button>
+</div>
+<script>
+function jarvisQuickCmd(cmd){
+  const inp = document.querySelector('input[type="text"], textarea');
+  if(inp){
+    inp.value = cmd;
+    inp.dispatchEvent(new Event('input', {bubbles:true}));
+    const ev = new KeyboardEvent('keydown', {key:'Enter', code:'Enter', keyCode:13, which:13, bubbles:true});
+    inp.dispatchEvent(ev);
+  }
+}
+</script>
+
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — Aşama 4: Bağlam Duyarlı Ses Tanıma (Context-Aware Voice Normalization)."""
 
 import re
@@ -137,9 +137,8 @@ def normalize_voice_transcript(
 
     m_news = re.match(r"^(teknoloji|spor|ekonomi|bilim|dünya|dunya|gündem|gundem)\s+haberleri?(?:ni)?\s*(oku|özetle|ozetle)?$", low)
     if m_news:
-        cat = m_news.group(1).replace("ü", "u").replace("ı", "i")
-        if cat == "gundem":
-            cat = "gundem"
+        from news_module import normalize_category
+        cat = normalize_category(m_news.group(1))
         cmd = "/haber_oku" if (m_news.group(2) == "oku") else "/haber"
         return f"{cmd} {cat}", "news"
 

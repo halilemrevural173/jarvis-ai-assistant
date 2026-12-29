@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — PWA & Komuta Merkezi HTTP Sunucusu (Aşama 4: SSE Kararlılığı + PWA Service Worker + /api/health + /api/qr + /desktop + Güvenli Hata Yakalama)."""
 
 import os
@@ -164,6 +164,8 @@ def _start_proactive_alert_loop(memory, suite) -> None:
 
     engine = ProactiveRuleEngine()
     briefing_built_slots = set()
+    _last_match_ts = [0.0]
+    _cached_live_match = [None]
 
     def _loop():
         import time as _time
@@ -180,11 +182,15 @@ def _start_proactive_alert_loop(memory, suite) -> None:
                 gs_min = get_state("gs_match_in_min")
                 live_match = get_state("live_match_state")
                 if not isinstance(live_match, dict):
-                    try:
-                        from sports_live import fetch_gs_live_match
-                        live_match = fetch_gs_live_match()
-                    except Exception:
-                        live_match = None
+                    now_ts = _time.time()
+                    if now_ts - _last_match_ts[0] >= 120.0:
+                        _last_match_ts[0] = now_ts
+                        try:
+                            from sports_live import fetch_gs_live_match
+                            _cached_live_match[0] = fetch_gs_live_match()
+                        except Exception:
+                            _cached_live_match[0] = None
+                    live_match = _cached_live_match[0]
                 briefing_ready = get_state("briefing_ready")
                 if not briefing_ready:
                     now_tr = datetime.now(TR_TZ)
@@ -265,6 +271,10 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
 
         def _extract_token(self, allow_query: bool = False) -> str:
             hdr_tok = self.headers.get("X-Session-Token", "").strip()
+            if not hdr_tok:
+                auth_hdr = self.headers.get("Authorization", "").strip()
+                if auth_hdr.lower().startswith("bearer "):
+                    hdr_tok = auth_hdr[7:].strip()
             if hdr_tok:
                 return hdr_tok
             if allow_query:
@@ -387,6 +397,8 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                     qr_payload = custom_text
                 else:
                     qr_payload = f"http://{get_local_ip()}:{HTTP_PORT}"
+                if len(qr_payload) > 512:
+                    return self._json({"error": "QR metni ?ok uzun (maks. 512 karakter)."}, 400)
                 try:
                     svg_bytes = _render_qr_svg(qr_payload)
                     return self._send_bytes(svg_bytes, "image/svg+xml; charset=utf-8")
@@ -488,6 +500,7 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                         "pomo": suite.pomo_status(),
                         "weather": get_state("last_weather_summary") or "",
                         "due_srs": len(memory.due_srs_cards(50)),
+                        "silent_mode": bool(get_state("silent_mode")),
                         "dnd": bool(settings.dnd_active),
                         "alerts": pop_ui_alerts(),
                         "settings": get_editable_settings(),
@@ -758,6 +771,13 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                         return self._json({"error": "Geçersiz dosya yolu"}, 400)
                 except ValueError:
                     return self._json({"error": "Geçersiz dosya yolu"}, 400)
+                if os.path.exists(dest):
+                    stem, ext = os.path.splitext(safe)
+                    counter = 1
+                    while os.path.exists(dest):
+                        candidate = f"{stem}_{counter}{ext}"
+                        dest = os.path.realpath(os.path.join(uploads_root, candidate))
+                        counter += 1
                 try:
                     file_bytes = base64.b64decode(b64, validate=True)
                 except Exception:

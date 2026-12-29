@@ -1,5 +1,5 @@
-﻿# -*- coding: utf-8 -*-
-"""Robot Core v35.5 — Seslendirme (Aşama 3: Nesil Sayacıyla Yarışsız İptal + Thread-Safe WakeWord)."""
+# -*- coding: utf-8 -*-
+"""Robot Core v35.8 — Seslendirme (Aşama 3: Nesil Sayacıyla Yarışsız İptal + Thread-Safe WakeWord)."""
 
 import os
 import re

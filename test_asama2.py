@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — Aşama 2 Güvenlik ve Birim Doğrulama Test Paketi.
 
 Dış bağımlılık (Gemini API, PyAudio, Pygame, internet) gerektirmez.

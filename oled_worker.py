@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.4 — Ayrı Süreçte (Subprocess) Çalışan OLED Gözler (Ses Çakışmasız + Konsol Penceresiz)."""
+"""Robot Core v35.8 — Ayrı Süreçte (Subprocess) Çalışan OLED Gözler (Ses Çakışmasız + Konsol Penceresiz)."""
 
 import os
 import sys
@@ -77,7 +77,8 @@ class OledController:
                     pk = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
                     if os.name == "nt":
                         pk["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-                    self._proc = subprocess.Popen([sys.executable, script, "--worker", str(OLED_UDP_PORT)], **pk)
+                    cmd = [sys.executable, "--oled-worker", str(OLED_UDP_PORT)] if getattr(sys, "frozen", False) else [sys.executable, script, "--worker", str(OLED_UDP_PORT)]
+                    self._proc = subprocess.Popen(cmd, **pk)
                 except Exception:
                     pass
             try:

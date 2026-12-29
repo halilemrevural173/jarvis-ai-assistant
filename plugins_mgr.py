@@ -1,5 +1,5 @@
-﻿# -*- coding: utf-8 -*-
-"""Robot Core v35.6 — plugins/ Dinamik Eklenti Sistemi + MCP İstemci Köprüsü."""
+# -*- coding: utf-8 -*-
+"""Robot Core v35.8 — plugins/ Dinamik Eklenti Sistemi + MCP İstemci Köprüsü."""
 
 import importlib.util
 import json

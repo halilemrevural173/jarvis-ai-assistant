@@ -5,6 +5,7 @@ Görüntüler hiçbir dış sunucuya gönderilmez ve diske kaydedilmez.
 """
 
 import ctypes
+import os
 import threading
 import time
 from typing import Optional
@@ -35,9 +36,6 @@ def _win_scroll(delta: int) -> None:
         ctypes.windll.user32.mouse_event(0x0800, 0, 0, int(delta), 0)
 
 
-import os  # noqa: E402
-
-
 def _toggle_play_pause() -> None:
     try:
         from services import send_media_key
@@ -55,7 +53,7 @@ def _count_extended_fingers(lm) -> int:
         if lm[tip].y < lm[pip].y:
             extended += 1
     # Başparmak yatay mesafe kontrolü
-    if abs(lm[4].x - lm[2].x) > 0.06:
+    if abs(lm[4].x - lm[2].x) > 0.04:
         extended += 1
     return extended
 
@@ -69,12 +67,12 @@ def _loop() -> None:
     hands = mp_hands.Hands(
         static_image_mode=False,
         max_num_hands=1,
-        min_detection_confidence=0.65,
-        min_tracking_confidence=0.6,
+        min_detection_confidence=0.5,
+        min_tracking_confidence=0.5,
     )
     cap = None
     last_action = 0.0
-    prev_index_y: Optional[float] = None
+    prev_scroll_y: Optional[float] = None
 
     try:
         while not _stop_evt.is_set():
@@ -83,14 +81,14 @@ def _loop() -> None:
                 if cap is not None:
                     cap.release()
                     cap = None
-                prev_index_y = None
+                prev_scroll_y = None
                 time.sleep(0.5)
                 continue
 
             if cap is None:
                 cap = cv2.VideoCapture(0)
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 320)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 240)
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
                 if not cap.isOpened():
                     log_event("[GESTURE] Kamera açılamadı.")
                     cap.release()
@@ -111,27 +109,32 @@ def _loop() -> None:
                 lm = res.multi_hand_landmarks[0].landmark
                 fingers = _count_extended_fingers(lm)
 
-                # 5 parmak açık -> Oynat/Duraklat (1.5 sn bekleme süresi)
-                if fingers == 5 and (now - last_action) > 1.5:
+                # 5 parmak açık -> Oynat/Duraklat (1.0 sn bekleme süresi)
+                if fingers == 5 and (now - last_action) > 1.0:
                     _toggle_play_pause()
                     last_action = now
-                    prev_index_y = None
-                # Sadece işaret parmağı açık (1 parmak) -> PDF/sayfa kaydır
-                elif fingers == 1:
+                    prev_scroll_y = None
+                # Sadece işaret parmağı açık -> Parmak ucu hareketiyle PDF/sayfa kaydır
+                elif (
+                    lm[8].y < lm[6].y
+                    and lm[12].y > lm[10].y
+                    and lm[16].y > lm[14].y
+                    and lm[20].y > lm[18].y
+                ):
                     cur_y = lm[8].y
-                    if prev_index_y is not None:
-                        dy = cur_y - prev_index_y
-                        if abs(dy) > 0.035:
+                    if prev_scroll_y is not None:
+                        dy = cur_y - prev_scroll_y
+                        if abs(dy) > 0.015:
                             _win_scroll(-120 if dy > 0 else 120)
-                            prev_index_y = cur_y
+                            prev_scroll_y = cur_y
                     else:
-                        prev_index_y = cur_y
+                        prev_scroll_y = cur_y
                 else:
-                    prev_index_y = None
+                    prev_scroll_y = None
             else:
-                prev_index_y = None
+                prev_scroll_y = None
 
-            time.sleep(0.06)
+            time.sleep(0.02)
     finally:
         if cap is not None:
             cap.release()

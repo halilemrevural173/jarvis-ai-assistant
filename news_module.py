@@ -1,5 +1,5 @@
-﻿# -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Aşama 4: Haber Modülü (RSS Çekme, 15 dk Önbellek, Kategoriler & Sesli Özet)."""
+# -*- coding: utf-8 -*-
+"""Robot Core v35.8 — Aşama 4: Haber Modülü (RSS Çekme, 15 dk Önbellek, Kategoriler & Tek Cümle Özet)."""
 
 import html
 import re
@@ -75,8 +75,21 @@ def _strip_html(text: str) -> str:
     return re.sub(r"\s+", " ", clean).strip()
 
 
+def _first_sentence(text: str, max_len: int = 240) -> str:
+    """Metinden ilk tam cümleyi çıkarır; kelime ortasından kesmez."""
+    clean = re.sub(r"\s+", " ", (text or "")).strip()
+    if not clean:
+        return ""
+    m = re.search(r"^(.{20,}?[.!?])(\s|$)", clean)
+    if m:
+        return m.group(1).strip()
+    if len(clean) <= max_len:
+        return clean
+    return clean[:max_len].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
+
+
 def parse_rss_items(xml_bytes: bytes, source_name: str = "RSS", limit: int = 5) -> List[Dict[str, str]]:
-    """RSS/Atom XML içeriğinden başlık, özet, bağlantı ve tarih listesi çıkarır."""
+    """RSS/Atom XML içeriğinden başlık, tek cümle özet, bağlantı ve tarih listesi çıkarır."""
     root = ET.fromstring(xml_bytes)
     items: List[Dict[str, str]] = []
 
@@ -90,12 +103,12 @@ def parse_rss_items(xml_bytes: bytes, source_name: str = "RSS", limit: int = 5) 
             items.append({
                 "source": source_name,
                 "title": title,
-                "summary": desc[:220],
+                "summary": _first_sentence(desc),
                 "link": link,
                 "published": pub,
             })
-        if len(items) >= max(1, int(limit)):
-            return items
+            if len(items) >= max(1, int(limit)):
+                return items
 
     # Atom <entry> fallback
     ns = {"a": "http://www.w3.org/2005/Atom"}
@@ -109,12 +122,12 @@ def parse_rss_items(xml_bytes: bytes, source_name: str = "RSS", limit: int = 5) 
             items.append({
                 "source": source_name,
                 "title": title,
-                "summary": desc[:220],
+                "summary": _first_sentence(desc),
                 "link": link,
                 "published": pub,
             })
-        if len(items) >= max(1, int(limit)):
-            return items
+            if len(items) >= max(1, int(limit)):
+                return items
 
     return items
 
@@ -176,7 +189,7 @@ def format_news_report(
     for idx, it in enumerate(items, 1):
         lines.append(f"{idx}. {it['title']}")
         if it.get("summary") and it["summary"].lower() != it["title"].lower():
-            lines.append(f"   {it['summary'][:140]}")
+            lines.append(f"  {it['summary']}")
     return "\n".join(lines)
 
 
@@ -189,8 +202,15 @@ def build_news_speech_text(
     items = fetch_news(cat, limit=limit, url_opener=url_opener)
     if not items:
         return f"{cat} kategorisinde şu an haber başlığı alınamadı."
-    headlines = ". ".join(it["title"] for it in items)
-    return f"{cat} başlıkları: {headlines}."
+    parts = []
+    for it in items:
+        title = it["title"].rstrip(".")
+        summary = (it.get("summary") or "").strip()
+        if summary and summary.lower() != it["title"].lower():
+            parts.append(f"{title}. {summary}")
+        else:
+            parts.append(f"{title}.")
+    return f"{cat} başlıkları: " + " ".join(parts)
 
 
 def clear_news_cache() -> None:

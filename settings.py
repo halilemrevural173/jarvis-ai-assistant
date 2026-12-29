@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — Merkezi Yapılandırma, Durum, Günlükleme, Ayar Kalıcılığı, QR, Matematik & Sistem Yardımcıları.
 
 Güvenlik işlevleri (DPAPI, PIN hash/lockout, webhook lockout, oturum belirteçleri, maskeleme,

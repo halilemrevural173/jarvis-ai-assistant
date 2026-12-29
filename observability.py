@@ -5,6 +5,7 @@ import json
 import pathlib
 import threading
 import time
+from collections import deque
 from datetime import datetime
 from typing import Any, Callable, Dict, Tuple
 
@@ -48,7 +49,8 @@ def get_metrics_summary(limit: int = 200) -> str:
     if not METRICS_PATH.exists():
         return "Metrik: Henüz kayıt yok (logs/metrics.jsonl)"
     try:
-        lines = METRICS_PATH.read_text(encoding="utf-8", errors="replace").splitlines()[-limit:]
+        with METRICS_PATH.open("r", encoding="utf-8", errors="replace") as f:
+            lines = list(deque(f, maxlen=max(1, limit)))
     except Exception as exc:
         return f"Metrik okuma hatası: {exc}"
     if not lines:

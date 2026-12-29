@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — Aşama 3 Birim Testleri (settings, security ve rag.py float32 BLOB)."""
 
 import json

@@ -1,16 +1,4 @@
-google-genai
-pillow
-pygame
-pyaudio
-pypdf
-requests
-websockets
-edge-tts
-psutil
-pywebview
-pystray
-# Opsiyonel: el hareketi kontrolu & wake-word
-# opencv-python
-# mediapipe
-# openwakeword
-# numpy
+# Zorunlu olmayan, sadece virtual OLED gozler/ses gibi ozellikler icin kullanilan opsiyonel paketler:
+pygame>=2.5.0
+# EXE paketleme icin (sadece build sirasinda):
+# pyinstaller>=6.0.0

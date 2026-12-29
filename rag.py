@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.6 — Yerel Ders Notu Hibrit RAG (FTS5 + Binary float32 BLOB Vektör + RRF).
+"""Robot Core v35.8 — Yerel Ders Notu Hibrit RAG (FTS5 + Binary float32 BLOB Vektör + RRF).
 
 Aşama 2 Optimizasyonları:
 - Vektörler JSON metin (vec_json) yerine binary float32 BLOB (vec_blob) olarak saklanır (~4x daha az disk/RAM).

@@ -26,7 +26,8 @@ def db_scale_report(db_path: str = "robot_memory.db") -> Dict[str, object]:
         cur.execute("SELECT name FROM sqlite_master WHERE type='table'")
         for (tbl,) in cur.fetchall():
             try:
-                cur.execute(f'SELECT COUNT(*) FROM "{tbl}"')
+                safe_tbl = str(tbl).replace('"', '""')
+                cur.execute(f'SELECT COUNT(*) FROM "{safe_tbl}"')
                 tables[tbl] = int(cur.fetchone()[0])
             except Exception:
                 tables[tbl] = -1

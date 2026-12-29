@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050811">
@@ -87,7 +87,8 @@ button.danger{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
 </div>
 <div class="out" id="outBox">Komut seçin veya yukarıdaki kutudan gönderin...</div>
 <script>
-const TOK=localStorage.getItem('r_tok')||'', out=document.getElementById('outBox'), stInfo=document.getElementById('stInfo'), runBtn=document.getElementById('runBtn');
+const _urlTok = new URLSearchParams(window.location.search).get('token') || '';
+const TOK = _urlTok || (localStorage.getItem('r_tok')||'', out=document.getElementById('outBox'), stInfo=document.getElementById('stInfo'), runBtn=document.getElementById('runBtn'));
 const _hist=[]; let _idx=-1, _busy=false;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
 (function autoAmoled(){ const hr=new Date().getHours(); if(hr>=22 || hr<7) document.body.classList.add('amoled'); })();

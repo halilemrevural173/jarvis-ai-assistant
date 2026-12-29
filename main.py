@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.6 — Modüler Giriş Noktası (PyWebView Varsayılan + --tk Fallback)."""
+"""Robot Core v35.8 — Modüler Giriş Noktası (PyWebView Varsayılan + --tk Fallback)."""
 
 import sys
 from datetime import datetime
@@ -26,6 +26,7 @@ from services import (
 from commands import attach_wake_watcher
 from oled_worker import OledController
 from web_server import start_web_server
+from hand_gesture import start_hand_gesture_loop, stop_hand_gesture_loop
 
 if "--tk" in sys.argv:
     from desktop_ui import run_tkinter_bar as run_desktop_ui, stop_global_hotkey_listener
@@ -157,6 +158,7 @@ def main():
     web_srv = start_web_server(memory, suite, live_mgr, tools)
     oled_ctrl = OledController()
     oled_ctrl.start()
+    start_hand_gesture_loop()
 
     if ENABLE_STARTUP_BRIEFING:
         now_tr = datetime.now(TR_TZ)
@@ -175,6 +177,7 @@ def main():
         _run_shutdown_step("live_mgr.stop", live_mgr.stop)
         _run_shutdown_step("suite.record_partial_pomo", suite.record_partial_pomo)
         _run_shutdown_step("oled_ctrl.stop", oled_ctrl.stop)
+        _run_shutdown_step("hand_gesture.stop", stop_hand_gesture_loop)
         _run_shutdown_step("shutdown_mcp_servers", shutdown_mcp_servers)
         _run_shutdown_step("robot_bridge.stop", lambda: robot_bridge.move("stop", duration_sec=0))
         _run_shutdown_step("robot_bridge.shutdown", robot_bridge.shutdown)

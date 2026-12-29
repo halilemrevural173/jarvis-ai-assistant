@@ -1,5 +1,5 @@
-﻿# -*- coding: utf-8 -*-
-"""Robot Core v35.6 — Gemini Router (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b) & 0-API Yerel Niyet Yönlendirici."""
+# -*- coding: utf-8 -*-
+"""Robot Core v35.8 — Gemini Router (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b) & 0-API Yerel Niyet Yönlendirici."""
 
 import os
 import re

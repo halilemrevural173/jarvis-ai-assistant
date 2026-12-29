@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.6 — Çevrimdışı '/' Komutları, Dry-Run Onay, Sıralı Streaming TTS & Thought-Signature Korumalı Araç Döngüsü."""
+"""Robot Core v35.8 — Çevrimdışı '/' Komutları, Dry-Run Onay, Sıralı Streaming TTS & Thought-Signature Korumalı Araç Döngüsü."""
 
 import os
 import io
@@ -246,6 +246,12 @@ def handle_offline_command(raw_text: str, memory, suite, live_mgr, tools: Option
         return run_scene(arg, suite) if arg else "Sahneler: calisma, mac, film, uyku (/sahne calisma)"
     if cmd == "medya":
         return send_media_key(arg or "play_pause")
+    if cmd in ("oynat", "duraklat"):
+        return send_media_key("play_pause")
+    if cmd == "sonraki":
+        return send_media_key("next")
+    if cmd == "onceki":
+        return send_media_key("prev")
     if cmd == "uyandir":
         if not _wake_watcher_ref:
             return "Wake-word modülü hazır değil."

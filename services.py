@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — Zamanlayıcı (Kilitlenmesiz Pomodoro), SSRF Redirect Koruması, Spor/F1 Alarmları, Sahneler, Self-Test & MCP Araç Köprüsü."""
 
 import os

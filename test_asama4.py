@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — Aşama 4 Birim Test Paketi (Dış bağımlılık / internet gerektirmez)."""
 
 import ast

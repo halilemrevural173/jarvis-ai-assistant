@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Robot Core v35.8 — pywebview Masaüstü Arayüzü (Tkinter yerine)."""
 
 import json
@@ -11,7 +11,15 @@ from settings import (
     get_state, set_state, log_event,
 )
 from security import issue_web_session_token
-from desktop_ui import stop_global_hotkey_listener  # mevcut kapanış uyumluluğu
+def stop_global_hotkey_listener():
+    """Tkinter mod?l?n? zorunlu y?klemeden kapan?? uyumlulu?u sa?lar."""
+    try:
+        import sys
+        mod = sys.modules.get("desktop_ui")
+        if mod and hasattr(mod, "stop_global_hotkey_listener"):
+            mod.stop_global_hotkey_listener()
+    except Exception:
+        pass
 
 
 class DesktopApi:
@@ -104,4 +112,20 @@ def run_desktop_ui(memory, suite, live_mgr, tools: list):
     threading.Thread(target=_focus_watcher, daemon=True, name="ui-focus-watch").start()
 
     # Windows'ta Edge WebView2 motorunu kullanır; pencere kapanınca main.py finally bloğu çalışır.
-    webview.start(gui="edgechromium", debug=False)
+    t0 = time.monotonic()
+    ui_err = None
+    try:
+        webview.start(debug=False)
+    except Exception as exc:
+        ui_err = exc
+        log_event(f"[UI] WebView2 başlatma hatası: {exc}")
+
+    elapsed = time.monotonic() - t0
+    log_event(f"[UI] WebView2 döngüsü bitti (elapsed={elapsed:.2f}s, err={ui_err!r}, running={get_state('running')})")
+    if get_state("running") and (ui_err is not None or elapsed < 2.0):
+        log_event("[UI] WebView2 çok erken kapandı; Tkinter yedeğine geçiliyor.")
+        try:
+            from desktop_ui import run_tkinter_bar
+            run_tkinter_bar(memory, suite, live_mgr, tools)
+        except Exception as exc:
+            log_event(f"[UI] Tkinter yedek hatası: {exc}")

@@ -117,4 +117,5 @@ def _test_snapshot_mgr():
 check("snapshot_mgr: oluşturma ve rollback", _test_snapshot_mgr)
 
 print(f"\nSONUÇ: {passed} PASS, {failed} FAIL")
-sys.exit(0 if failed == 0 else 1)
+if __name__ == "__main__":
+    sys.exit(0 if failed == 0 else 1)

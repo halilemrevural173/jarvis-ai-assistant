@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.4 — SQLite WAL Veritabanı (WAL-Duyarlı Atomik Yedek + Güvenli Geri Yükleme + FTS5 + SM-2)."""
+"""Robot Core v35.8 — SQLite WAL Veritabanı (WAL-Duyarlı Atomik Yedek + Güvenli Geri Yükleme + FTS5 + SM-2)."""
 
 import os
 import re
