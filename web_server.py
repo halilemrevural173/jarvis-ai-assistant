@@ -220,6 +220,24 @@ def _start_proactive_alert_loop(memory, suite) -> None:
 
     threading.Thread(target=_loop, daemon=True, name="proactive-alerts").start()
 
+def _run_locked_diag_report(client_ip: str, pin: str) -> tuple[bool, int, dict]:
+    """PIN korumalı (brute-force kilitli) regresyon tanılama çalıştırır."""
+    ok_pin, reason = verify_pin_with_lockout(client_ip, str(pin or "").strip())
+    if not ok_pin:
+        return False, 401, {"ok": False, "error": reason}
+    try:
+        import pre_push_check
+        errors = pre_push_check.check_regressions()
+        return True, 200, {
+            "ok": len(errors) == 0,
+            "error_count": len(errors),
+            "errors": errors,
+            "summary": "TUM REGRESYON TESTLERI GECTI." if not errors else f"{len(errors)} regresyon hatasi: " + " | ".join(errors[:5]),
+        }
+    except Exception as exc:
+        return False, 500, {"ok": False, "error": f"Tanılama çalıştırılamadı: {exc}"}
+
+
 def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServer:
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self, *args):
@@ -556,6 +574,10 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
             if body_err == 413:
                 return self._json({"error": "İstek gövdesi çok büyük (maks. 20 MB)."}, 413)
 
+            if path == "/api/diag":
+                _, status_code, payload = _run_locked_diag_report(self._client_ip(), str(b.get("pin", "")))
+                return self._json(payload, status_code)
+
             if path == "/api/auth":
                 ok_pin, reason = verify_pin_with_lockout(self._client_ip(), str(b.get("pin", "")))
                 if not ok_pin:
@@ -674,7 +696,14 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 else:
                     self._json({"ok": False, "error": "Geçersiz mod."}, 400)
             elif path == "/api/chat":
-                rep = process_user_message(str(b.get("text", "") or ""), memory, suite, live_mgr, tools)
+                raw_txt = str(b.get("text", "") or "").strip()
+                if tr_lower(raw_txt).startswith("/tani"):
+                    parts = raw_txt.split(None, 1)
+                    pin_arg = parts[1].strip() if len(parts) > 1 else ""
+                    _, _, diag_payload = _run_locked_diag_report(self._client_ip(), pin_arg)
+                    rep = diag_payload.get("summary") or diag_payload.get("error") or "Tanılama tamamlandı."
+                    return self._json({"ok": bool(diag_payload.get("ok")), "reply": rep, "diag": diag_payload})
+                rep = process_user_message(raw_txt, memory, suite, live_mgr, tools)
                 if rep and get_state("comm_mode") == "text_voice" and not get_state("silent_mode"):
                     threading.Thread(target=speak, args=(rep,), daemon=True).start()
                 self._json({"ok": True, "reply": rep})

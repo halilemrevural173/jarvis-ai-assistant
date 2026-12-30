@@ -87,7 +87,7 @@
   .session-item.active { border-color: var(--accent); background: var(--accent-dim); }
   main { display: flex; flex-direction: column; min-height: 0; position: relative; }
   #chat {
-    flex: 1; overflow-y: auto; padding: 18px 22px;
+    flex: 1; overflow-y: auto; min-height: 0; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 18px 22px;
     display: flex; flex-direction: column; gap: 12px;
   }
   .msg {
@@ -954,7 +954,8 @@ async function resetDesktopSettings() {
   }
 }
 </script>
-<script src="/i18n_ui.js">
+<script src="/i18n_ui.js"></script>
+<script>
 // jarvis-kbd-shortcuts
 document.addEventListener("keydown", (e) => {
   const key = (e.key || "").toLowerCase();
