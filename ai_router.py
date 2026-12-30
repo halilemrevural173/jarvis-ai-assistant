@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Gemini Router (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b) & 0-API Yerel Niyet Yönlendirici."""
+"""Robot Core v35.9 — Gemini Router (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b) & 0-API Yerel Niyet Yönlendirici."""
 
 import os
 import re
@@ -94,13 +94,35 @@ def is_yks_sensitive(contents: Any) -> bool:
     return any(k in txt for k in _YKS_KEYWORDS)
 
 
+def _extract_item_text(item: Any) -> str:
+    if item is None:
+        return ""
+    if isinstance(item, str):
+        return item.strip()
+    txt = getattr(item, "text", None)
+    if isinstance(txt, str) and txt.strip():
+        return txt.strip()
+    parts = getattr(item, "parts", None)
+    if parts:
+        chunks = [_extract_item_text(p) for p in parts]
+        return "\n".join(c for c in chunks if c)
+    if isinstance(item, dict):
+        if isinstance(item.get("text"), str):
+            return item["text"].strip()
+        if isinstance(item.get("parts"), list):
+            chunks = [_extract_item_text(p) for p in item["parts"]]
+            return "\n".join(c for c in chunks if c)
+    return ""
+
+
 def _contents_to_text(contents: Any) -> str:
     if isinstance(contents, str):
         return contents.strip()
     if isinstance(contents, list):
-        parts = [c if isinstance(c, str) else (getattr(c, "text", "") or "") for c in contents]
-        return "\n".join(str(p).strip() for p in parts if p and str(p).strip())
-    return str(contents or "").strip()
+        parts = [_extract_item_text(c) for c in contents]
+        return "\n".join(p for p in parts if p)
+    extracted = _extract_item_text(contents)
+    return extracted if extracted else str(contents or "").strip()
 
 
 def classify_route_tier(
@@ -117,8 +139,12 @@ def classify_route_tier(
     # Ollama kısa süre önce erişilemediyse tekrar zaman aşımı bekleme
     if _is_ollama_temporarily_down():
         return "cloud"
-    # Tool calling / function declaration varsa her zaman bulut (Gemini) kullan
-    if config is not None and getattr(config, "tools", None):
+    # Tool calling veya yapısal JSON şeması varsa her zaman bulut (Gemini) kullan
+    if config is not None and (
+        getattr(config, "tools", None)
+        or getattr(config, "response_mime_type", None)
+        or getattr(config, "response_schema", None)
+    ):
         return "cloud"
     if is_yks_sensitive(contents):
         return "cloud"
@@ -190,8 +216,9 @@ def smart_ollama_fallback(
 ) -> str:
     resp = ollama_chat_fallback(contents, model=model, timeout=timeout, keep_alive=keep_alive)
     if is_yks_sensitive(contents):
+        lbl = (model or getattr(_cfg, "OLLAMA_FALLBACK_MODEL", "gemma3:4b")).strip()
         return (
-            "⚠️ [Yerel Taslak · gemma3:4b — YKS sayısal/fen sorusu olduğu için "
+            f"⚠️ [Yerel Taslak · {lbl} — YKS sayısal/fen sorusu olduğu için "
             "işlemi ve şıkkı elle/bulutla doğrula]\n" + resp
         )
     return resp
@@ -235,7 +262,7 @@ def ollama_stream_fallback(
         method="POST",
     )
     prefix = (
-        "⚠️ [Yerel Taslak · gemma3:4b — YKS sayısal/fen sorusu olduğu için "
+        f"⚠️ [Yerel Taslak · {target_model} — YKS sayısal/fen sorusu olduğu için "
         "işlemi ve şıkkı elle/bulutla doğrula]\n"
         if is_yks_sensitive(contents)
         else ""
@@ -266,7 +293,7 @@ def ollama_stream_fallback(
 
 class GeminiRouter:
     def __init__(self, max_workers: int = 8, hung_threshold: int = 4):
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.clients: Dict[str, genai.Client] = {}
         self.key_cooldown: Dict[str, float] = {}
         self.model_cooldown: Dict[str, float] = {}
@@ -449,7 +476,7 @@ class GeminiRouter:
                         st["err"] += 1
                     with self.lock:
                         cd = self._apply_model_backoff(model_name)
-                        self._record_hung(model_name)
+                    self._record_hung(model_name)
                     log_event(f"Model zaman aşımı ({model_name}), {cd}s soğumaya alındı -> yedeğe geçiliyor.")
                 except Exception as e:
                     last_err = e
@@ -483,10 +510,16 @@ class GeminiRouter:
         """Gerçek streaming metin akışı (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b fallback)."""
         if getattr(_cfg, "OLLAMA_SMART_ROUTE", True):
             if classify_route_tier(contents, config=config) == "local_ollama":
+                emitted = False
                 try:
-                    yield from ollama_stream_fallback(contents)
+                    for piece in ollama_stream_fallback(contents):
+                        emitted = True
+                        yield piece
                     return
                 except Exception as ollama_err:
+                    if emitted:
+                        log_event(f"[OLLAMA] Akış yarıda kesildi (çift yanıt engellendi): {ollama_err}")
+                        raise
                     log_event(f"[OLLAMA] Akıllı yönlendirme atlandı, Gemini'ye geçiliyor: {ollama_err}")
 
         keys = self.get_active_keys()
@@ -541,7 +574,7 @@ class GeminiRouter:
                         st["err"] += 1
                     with self.lock:
                         cd = self._apply_model_backoff(model_name)
-                        self._record_hung(model_name)
+                    self._record_hung(model_name)
                     log_event(f"[STREAM] Zaman aşımı ({model_name}), {cd}s soğuma -> yedeğe geçiliyor.")
                 except Exception as e:
                     last_err = e
@@ -757,16 +790,16 @@ def run_agent_loop(
     }
 
 
-# --- v35.8+ Otomatik Bağlantı: local_router (0 ms) + self_heal (Circuit Breaker) ---
+# --- v35.9+ Otomatik Bağlantı: local_router (0 ms) + self_heal (Circuit Breaker) ---
 def route_with_local_and_heal(prompt: str, suite=None, fallback_fn=None) -> str:
     """Önce 0 ms yerel komutları dener, gerekirse fallback_fn çağırıp self_heal ile korur."""
     try:
-        from local_router import try_local_intent, ask_ollama_fallback
+        from local_router import try_local_intent
         local_ans = try_local_intent(prompt, suite=suite)
         if local_ans is not None:
             return local_ans
     except Exception:
-        ask_ollama_fallback = None
+        pass
 
     try:
         import self_heal

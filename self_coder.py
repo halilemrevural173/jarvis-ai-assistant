@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Otonom Kod Doktoru: AST teşhisi, güvenli yedek ve Ollama yama doğrulayıcısı."""
+"""Robot Core v35.9 — Otonom Kod Doktoru: AST teşhisi, güvenli yedek ve Ollama yama doğrulayıcısı."""
 
 import ast
 import datetime

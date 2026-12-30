@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Fiziksel Robot / ESP32 / Sanal OLED Yüz Protokol Köprüsü (sıfır API)."""
+"""Robot Core v35.9 — Fiziksel Robot / ESP32 / Sanal OLED Yüz Protokol Köprüsü (sıfır API)."""
 
 import datetime
 import json

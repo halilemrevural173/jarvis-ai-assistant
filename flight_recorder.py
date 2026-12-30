@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Kara Kutu / Flight Recorder: Canlı Trace & Performans İzleyici (sıfır API)."""
+"""Robot Core v35.9 — Kara Kutu / Flight Recorder: Canlı Trace & Performans İzleyici (sıfır API)."""
 
 import datetime
 import json

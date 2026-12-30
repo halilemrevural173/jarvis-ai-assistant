@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Cluster Sync: Policy Guard korumalı kalıcı SQLite görev kuyruğu (sıfır API)."""
+"""Robot Core v35.9 — Cluster Sync: Policy Guard korumalı kalıcı SQLite görev kuyruğu (sıfır API)."""
 
 import datetime
 import sqlite3

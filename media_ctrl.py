@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır API yerel Windows medya kontrolü (Spotify, YouTube vb.)."""
+"""Robot Core v35.9 — Sıfır API yerel Windows medya kontrolü (Spotify, YouTube vb.)."""
 
 import ctypes
+import ctypes.wintypes as wt
+import os
 from typing import Tuple
 
 # Windows Virtual-Key Codes (Medya Tuşları)
@@ -16,15 +18,26 @@ VK_MEDIA_PLAY_PAUSE = 0xB3
 KEYEVENTF_KEYUP = 0x0002
 
 
+def _get_user32():
+    u = ctypes.WinDLL("user32", use_last_error=True)
+    u.keybd_event.argtypes = [wt.BYTE, wt.BYTE, wt.DWORD, ctypes.c_size_t]
+    u.keybd_event.restype = None
+    return u
+
+
 def _press_vk(vk_code: int, times: int = 1) -> None:
-    user32 = ctypes.windll.user32
+    user32 = _get_user32()
     for _ in range(max(1, times)):
-        user32.keybd_event(vk_code, 0, 0, 0)
-        user32.keybd_event(vk_code, 0, KEYEVENTF_KEYUP, 0)
+        try:
+            user32.keybd_event(vk_code, 0, 0, 0)
+        finally:
+            user32.keybd_event(vk_code, 0, KEYEVENTF_KEYUP, 0)
 
 
 def media_action(action: str) -> Tuple[bool, str]:
     """Basit medya aksiyonu uygular."""
+    if os.name != "nt":
+        return False, "Medya tuşu kontrolü yalnızca Windows'ta desteklenir."
     a = (action or "").strip().lower()
     if a in ("play_pause", "durdur", "oynat", "devam", "duraklat"):
         _press_vk(VK_MEDIA_PLAY_PAUSE)

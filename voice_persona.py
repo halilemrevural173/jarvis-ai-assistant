@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Duygu Tonlu & Bağlama Duyarlı Ses Katmanı (sıfır API)."""
+"""Robot Core v35.9 — Duygu Tonlu & Bağlama Duyarlı Ses Katmanı (sıfır API)."""
 
 import datetime
 from typing import Any, Dict

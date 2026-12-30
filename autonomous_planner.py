@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Otonom Çok Adımlı Hedef Planlayıcı Ajan (sıfır API)."""
+"""Robot Core v35.9 — Otonom Çok Adımlı Hedef Planlayıcı Ajan (sıfır API)."""
 
 from typing import Callable, List, Tuple
 

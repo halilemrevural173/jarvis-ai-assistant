@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır bağımlılık yerel Windows pencere yönetimi."""
+"""Robot Core v35.9 — Sıfır bağımlılık yerel Windows pencere yönetimi."""
 
 import ctypes
+import ctypes.wintypes as wt
+import os
 from typing import Tuple
 
 SW_MINIMIZE = 6
@@ -15,18 +17,45 @@ VK_MENU = 0x12
 VK_TAB = 0x09
 KEYEVENTF_KEYUP = 0x0002
 
+_PROTECTED_CLASSES = {"progman", "workerw", "shell_traywnd", "shell_secondarytraywnd"}
+
+
+def _get_user32():
+    u = ctypes.WinDLL("user32", use_last_error=True)
+    u.GetForegroundWindow.argtypes = []
+    u.GetForegroundWindow.restype = wt.HWND
+    u.ShowWindow.argtypes = [wt.HWND, ctypes.c_int]
+    u.ShowWindow.restype = wt.BOOL
+    u.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+    u.PostMessageW.restype = wt.BOOL
+    u.GetClassNameW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
+    u.GetClassNameW.restype = ctypes.c_int
+    u.keybd_event.argtypes = [wt.BYTE, wt.BYTE, wt.DWORD, ctypes.c_size_t]
+    u.keybd_event.restype = None
+    return u
+
 
 def _hotkey(vk1: int, vk2: int) -> None:
-    u = ctypes.windll.user32
+    u = _get_user32()
     u.keybd_event(vk1, 0, 0, 0)
-    u.keybd_event(vk2, 0, 0, 0)
-    u.keybd_event(vk2, 0, KEYEVENTF_KEYUP, 0)
-    u.keybd_event(vk1, 0, KEYEVENTF_KEYUP, 0)
+    try:
+        u.keybd_event(vk2, 0, 0, 0)
+    finally:
+        u.keybd_event(vk2, 0, KEYEVENTF_KEYUP, 0)
+        u.keybd_event(vk1, 0, KEYEVENTF_KEYUP, 0)
+
+
+def _window_class(u, hwnd: int) -> str:
+    buf = ctypes.create_unicode_buffer(128)
+    n = u.GetClassNameW(hwnd, buf, 128)
+    return buf.value.strip().lower() if n > 0 else ""
 
 
 def window_action(action: str) -> Tuple[bool, str]:
-    """Aktif pencere veya masaüstü üzerinde işlem yapar."""
-    u = ctypes.windll.user32
+    """Aktif pencere veya masaüstü üzerinde güvenli işlem yapar."""
+    if os.name != "nt":
+        return False, "Pencere kontrolü yalnızca Windows'ta desteklenir."
+    u = _get_user32()
     a = (action or "").strip().lower()
 
     if a in ("desktop", "masaustu", "masaüstü"):
@@ -54,6 +83,9 @@ def window_action(action: str) -> Tuple[bool, str]:
         return True, "Pencere eski boyutuna döndürüldü."
 
     if a in ("close", "kapat"):
+        cls_name = _window_class(u, hwnd)
+        if cls_name in _PROTECTED_CLASSES:
+            return False, f"Masaüstü/görev çubuğu penceresi ({cls_name}) güvenlik nedeniyle kapatılmadı."
         u.PostMessageW(hwnd, WM_CLOSE, 0, 0)
         return True, "Aktif pencereye kapatma komutu gönderildi."
 

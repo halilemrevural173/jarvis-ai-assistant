@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#050811">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
-<title>Jarvis Komuta Merkezi v35.8</title>
+<title>Jarvis Komuta Merkezi v35.9</title>
 <style>
 :root{--bg:#050811;--card:#0f172a;--bdr:#1e293b;--acc:#38bdf8;--txt:#e2e8f0;--muted:#94a3b8}
 body.amoled{--bg:#000;--card:#060608;--bdr:#17171f}
@@ -30,7 +30,7 @@ button.danger{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
 </style></head><body>
 <div class="hdr">
  <div>
-  <b style="font-size:16px">⚡ Jarvis Komuta Merkezi v35.8</b>
+  <b style="font-size:16px">⚡ Jarvis Komuta Merkezi v35.9</b>
   <span id="stInfo" class="badge" style="margin-left:8px">Bağlantı kontrol ediliyor...</span>
  </div>
  <div class="btns">
@@ -103,7 +103,7 @@ async function checkHealth(){
   const r=await fetch('/api/health',{cache:'no-store'});
   if(!r.ok) throw new Error('HTTP '+r.status);
   const d=await r.json();
-  setStatus('Çevrimiçi • '+(d.version||'v35.8'), 'ok');
+  setStatus('Çevrimiçi • '+(d.version||'v35.9'), 'ok');
  }catch(e){
   setStatus('Bağlantı Yok', 'err');
  }

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Modüler Giriş Noktası (PyWebView Varsayılan + --tk Fallback)."""
+"""Robot Core v35.9 — Modüler Giriş Noktası (PyWebView Varsayılan + --tk Fallback)."""
 
 import sys
 from datetime import datetime

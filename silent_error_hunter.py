@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Silent Error Hunter: Yutulan hata (except: pass) avcısı (sıfır API)."""
+"""Robot Core v35.9 — Silent Error Hunter: Yutulan hata (except: pass) avcısı (sıfır API)."""
 
 import ast
 from pathlib import Path

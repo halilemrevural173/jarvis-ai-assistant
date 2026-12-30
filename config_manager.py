@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Config Manager: Merkezi ayar ve şema doğrulayıcı (sıfır API)."""
+"""Robot Core v35.9 — Config Manager: Merkezi ayar ve şema doğrulayıcı (sıfır API)."""
 
 import json
 from pathlib import Path

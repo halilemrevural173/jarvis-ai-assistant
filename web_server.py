@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — PWA & Komuta Merkezi HTTP Sunucusu (Aşama 4: SSE Kararlılığı + PWA Service Worker + /api/health + /api/qr + /desktop + Güvenli Hata Yakalama)."""
+"""Robot Core v35.9 — PWA & Komuta Merkezi HTTP Sunucusu (Aşama 4: SSE Kararlılığı + PWA Service Worker + /api/health + /api/qr + /desktop + Güvenli Hata Yakalama)."""
 
 import os
 import io
@@ -398,7 +398,7 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 else:
                     qr_payload = f"http://{get_local_ip()}:{HTTP_PORT}"
                 if len(qr_payload) > 512:
-                    return self._json({"error": "QR metni ?ok uzun (maks. 512 karakter)."}, 400)
+                    return self._json({"error": "QR metni çok uzun (maks. 512 karakter)."}, 400)
                 try:
                     svg_bytes = _render_qr_svg(qr_payload)
                     return self._send_bytes(svg_bytes, "image/svg+xml; charset=utf-8")
@@ -647,7 +647,7 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
             elif path == "/api/pomo":
                 act = tr_lower(str(b.get("action", "start")))
                 try:
-                    mins = int(b.get("minutes", 25))
+                    mins = max(1, min(240, int(b.get("minutes", 25))))
                 except (TypeError, ValueError):
                     mins = 25
                 msg = suite.stop_pomodoro() if act == "stop" else suite.start_pomodoro(mins, "Genel")
@@ -674,7 +674,7 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 else:
                     self._json({"ok": False, "error": "Geçersiz mod."}, 400)
             elif path == "/api/chat":
-                rep = process_user_message(b.get("text", ""), memory, suite, live_mgr, tools)
+                rep = process_user_message(str(b.get("text", "") or ""), memory, suite, live_mgr, tools)
                 if rep and get_state("comm_mode") == "text_voice" and not get_state("silent_mode"):
                     threading.Thread(target=speak, args=(rep,), daemon=True).start()
                 self._json({"ok": True, "reply": rep})
@@ -759,8 +759,9 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 if not safe or safe in (".", ".."):
                     return self._json({"error": "Geçersiz dosya adı"}, 400)
                 blocked_exts = {
-                    ".exe", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".msi",
+                    ".exe", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".mjs", ".msi",
                     ".scr", ".dll", ".com", ".hta", ".lnk", ".reg",
+                    ".pyw", ".wsf", ".jse", ".pif", ".cpl", ".scf", ".msc",
                 }
                 if os.path.splitext(safe)[1].lower() in blocked_exts:
                     return self._json({"error": "Güvenlik nedeniyle bu dosya uzantısı engellendi."}, 400)
@@ -787,11 +788,12 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 self._json({"ok": True, "saved": os.path.basename(dest)})
             elif path == "/api/windows_close":
                 pname = str(b.get("name", "")).strip()
+                msg = ""
                 if pname and os.name == "nt":
                     msg = safe_kill_process(pname)
                     if "güvenlik nedeniyle" in msg:
                         return self._json({"ok": False, "error": msg}, 403)
-                self._json({"ok": True})
+                self._json({"ok": True, "msg": msg})
             elif path == "/api/sessions":
                 act = tr_lower(str(b.get("action", "")))
                 try:

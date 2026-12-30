@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Güvenlik Modülü (DPAPI, PIN Hash/Lockout, Webhook Lockout, SSRF, Maskeleme, Şifreleme)."""
+"""Robot Core v35.9 — Güvenlik Modülü (DPAPI, PIN Hash/Lockout, Webhook Lockout, SSRF, Maskeleme, Şifreleme)."""
 
 import base64
 import ctypes
@@ -71,8 +71,13 @@ def dpapi_protect_text(plain_text: str) -> str:
     if os.name != "nt" or not plain_text:
         return plain_text
     try:
-        crypt32 = ctypes.windll.crypt32
-        kernel32 = ctypes.windll.kernel32
+        crypt32 = ctypes.WinDLL("crypt32", use_last_error=True)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        crypt32.CryptProtectData.argtypes = [
+            ctypes.POINTER(_DATA_BLOB), wintypes.LPCWSTR, ctypes.POINTER(_DATA_BLOB),
+            ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(_DATA_BLOB),
+        ]
+        crypt32.CryptProtectData.restype = wintypes.BOOL
         kernel32.LocalFree.argtypes = [ctypes.c_void_p]
         kernel32.LocalFree.restype = ctypes.c_void_p
         raw = plain_text.encode("utf-8")
@@ -100,8 +105,13 @@ def dpapi_unprotect_text(enc_text: str) -> str:
     if os.name != "nt":
         return ""
     try:
-        crypt32 = ctypes.windll.crypt32
-        kernel32 = ctypes.windll.kernel32
+        crypt32 = ctypes.WinDLL("crypt32", use_last_error=True)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        crypt32.CryptUnprotectData.argtypes = [
+            ctypes.POINTER(_DATA_BLOB), ctypes.POINTER(wintypes.LPWSTR), ctypes.POINTER(_DATA_BLOB),
+            ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(_DATA_BLOB),
+        ]
+        crypt32.CryptUnprotectData.restype = wintypes.BOOL
         kernel32.LocalFree.argtypes = [ctypes.c_void_p]
         kernel32.LocalFree.restype = ctypes.c_void_p
         raw = base64.b64decode(enc_text[6:].encode("ascii"))
@@ -291,6 +301,12 @@ def verify_pin_with_lockout(client_ip: str, pin_candidate: str) -> Tuple[bool, s
             _pin_failed_attempts.pop(client_ip, None)
             _pin_locked_until.pop(client_ip, None)
             return True, ""
+        if len(_pin_failed_attempts) > 500:
+            for k in [k for k, v in _pin_failed_attempts.items() if not v or now - max(v) >= 300]:
+                _pin_failed_attempts.pop(k, None)
+        if len(_pin_locked_until) > 500:
+            for k in [k for k, u in _pin_locked_until.items() if u <= now]:
+                _pin_locked_until.pop(k, None)
         hist = [t for t in _pin_failed_attempts.get(client_ip, []) if now - t < 300]
         hist.append(now)
         _pin_failed_attempts[client_ip] = hist
@@ -318,6 +334,12 @@ def record_webhook_result(client_ip: str, ok: bool):
             _webhook_failed_attempts.pop(client_ip, None)
             _webhook_locked_until.pop(client_ip, None)
             return
+        if len(_webhook_failed_attempts) > 500:
+            for k in [k for k, v in _webhook_failed_attempts.items() if not v or now - max(v) >= 300]:
+                _webhook_failed_attempts.pop(k, None)
+        if len(_webhook_locked_until) > 500:
+            for k in [k for k, u in _webhook_locked_until.items() if u <= now]:
+                _webhook_locked_until.pop(k, None)
         hist = [t for t in _webhook_failed_attempts.get(client_ip, []) if now - t < 300]
         hist.append(now)
         _webhook_failed_attempts[client_ip] = hist
@@ -336,6 +358,9 @@ def issue_web_session_token(client_ip: str = "", user_agent: str = "") -> str:
         expired = [k for k, exp in _web_session_hashes.items() if exp <= now]
         for k in expired:
             _web_session_hashes.pop(k, None)
+        if len(_web_session_hashes) >= 200:
+            oldest_k = min(_web_session_hashes, key=lambda k: _web_session_hashes[k])
+            _web_session_hashes.pop(oldest_k, None)
         _web_session_hashes[tok_hash] = expires_at
         store = _session_store_ref
     if store is not None and hasattr(store, "save_web_session"):
@@ -396,9 +421,10 @@ def mask_sensitive_text(text: str) -> str:
     masked = re.sub(r"\b(?:gh[pousr]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{22,})", "[TOKEN_GIZLENDI]", masked)
     masked = re.sub(r"\bxox[baprs]-[0-9A-Za-z\-]{10,}", "[TOKEN_GIZLENDI]", masked)
     masked = re.sub(r"\bya29\.[0-9A-Za-z\-_]{20,}", "[TOKEN_GIZLENDI]", masked)
+    masked = re.sub(r"\b\d{8,11}:[0-9A-Za-z_-]{30,}\b", "[TOKEN_GIZLENDI]", masked)
     masked = re.sub(r"(?i)(Bearer\s+)[0-9A-Za-z\-_.=]{16,}", r"\1[TOKEN_GIZLENDI]", masked)
     masked = re.sub(
-        r"(?i)\b(GEMINI_API_KEY|JARVIS_API_KEYS|JARVIS_NEURO_KEYS|JARVIS_WS_TOKEN|JARVIS_WEBHOOK_TOKEN|JARVIS_WEB_PIN|api_key|access_token|secret|password|parola|sifre|şifre)(\s*[:=]\s*)([^\s,;&'\"]+)",
+        r"(?i)\b(GEMINI_API_KEY|JARVIS_API_KEYS|JARVIS_NEURO_KEYS|JARVIS_WS_TOKEN|JARVIS_WEBHOOK_TOKEN|JARVIS_WEB_PIN|TELEGRAM_BOT_TOKEN|api_key|access_token|secret|password|parola|sifre|şifre)(\s*[:=]\s*)([^\s,;&'\"]+)",
         r"\1\2[GIZLI_DEGER]",
         masked,
     )

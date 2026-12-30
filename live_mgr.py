@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Gemini Live Sesli Akış Motoru (Aşama 3: _session_gen Oturum Çakışma Koruması + Yankıya Dayanıklı Barge-In + Buffer Tahliyesi)."""
+"""Robot Core v35.9 — Gemini Live Sesli Akış Motoru (Aşama 3: _session_gen Oturum Çakışma Koruması + Yankıya Dayanıklı Barge-In + Buffer Tahliyesi)."""
 
 import math
 import time

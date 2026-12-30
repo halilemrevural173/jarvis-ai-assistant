@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır API yerel Türkçe NLU (Niyet & Parametre Çıkarıcı)."""
+"""Robot Core v35.9 — Sıfır API yerel Türkçe NLU (Niyet & Parametre Çıkarıcı)."""
 
 import re
 from typing import Any, Dict, Optional, Tuple

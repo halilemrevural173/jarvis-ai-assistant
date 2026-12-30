@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Tek komutla çoklu aksiyon çalıştıran Makro / Rutin Motoru."""
+"""Robot Core v35.9 — Tek komutla çoklu aksiyon çalıştıran Makro / Rutin Motoru."""
 
 from typing import Callable, Dict, List, Tuple
 
@@ -75,8 +75,8 @@ def run_game_mode() -> str:
     return "\n".join(res)
 
 
-def run_shutdown_routine() -> str:
-    """Kapanış / mola-sonu güvenlik rutinini çalıştırır."""
+def run_shutdown_routine(confirm_destructive: bool = False) -> str:
+    """Kapanış / mola-sonu güvenlik rutinini çalıştırır (yıkıcı adım politika kontrollü)."""
     res: List[str] = ["Kapanış Rutini Çalıştırıldı:"]
 
     def _focus_off():
@@ -85,6 +85,17 @@ def run_shutdown_routine() -> str:
         return msg
 
     def _bin():
+        needs_confirm = True
+        try:
+            from policy_guard import check_permission
+            dec = check_permission("empty_recycle_bin", source="macro_engine")
+            needs_confirm = bool(dec.get("needs_confirm", True))
+        except Exception:
+            needs_confirm = True
+
+        if needs_confirm and not confirm_destructive:
+            return "ONAY GEREKLİ — politika gereği boşaltılmadı (confirm_destructive=True gerekli)."
+
         from power_ctrl import empty_recycle_bin
         _ok, msg = empty_recycle_bin()
         return msg
@@ -100,7 +111,7 @@ def run_shutdown_routine() -> str:
     return "\n".join(res)
 
 
-ROUTINES: Dict[str, Callable[[], str]] = {
+ROUTINES: Dict[str, Callable[..., str]] = {
     "calisma": run_study_mode,
     "mola": run_break_mode,
     "oyun": run_game_mode,
@@ -108,11 +119,13 @@ ROUTINES: Dict[str, Callable[[], str]] = {
 }
 
 
-def run_routine(name: str) -> Tuple[bool, str]:
+def run_routine(name: str, confirm: bool = False) -> Tuple[bool, str]:
     key = (name or "").strip().lower()
     fn = ROUTINES.get(key)
     if not fn:
         return False, f"Bilinmeyen rutin: {name} (Mevcut: {', '.join(ROUTINES.keys())})"
+    if key == "kapanis":
+        return True, run_shutdown_routine(confirm_destructive=bool(confirm))
     return True, fn()
 
 

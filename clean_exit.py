@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Clean Exit: Kapanışta hyper_loop ve PID kilidini temiz kapatan kanca."""
+"""Robot Core v35.9 — Clean Exit: Kapanışta hyper_loop ve PID kilidini temiz kapatan kanca."""
 
 import atexit
 import signal

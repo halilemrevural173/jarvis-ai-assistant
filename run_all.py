@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Robot Core v35.8 — Birleşik Başlatıcı (Launcher)
+Robot Core v35.9 — Birleşik Başlatıcı (Launcher)
 Aynı klasördeki modülleri tek noktadan yönetir, bağımlılıkları kontrol eder,
 isteğe bağlı --self-test / --oled-only modlarını çalıştırır ve main.py'yi başlatır.
 """
@@ -77,7 +77,7 @@ def run_cmd(args: list[str], cwd: Path = BASE_DIR) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Robot Core v35.8 Birleşik Başlatıcı")
+    parser = argparse.ArgumentParser(description="Robot Core v35.9 Birleşik Başlatıcı")
     parser.add_argument("--check", action="store_true", help="Modül ve port durumunu kontrol et")
     parser.add_argument("--self-test", action="store_true", help="main.py --self-test çalıştır")
     parser.add_argument("--oled-only", action="store_true", help="Sadece OLED işçisini başlat")

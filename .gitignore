@@ -27,3 +27,6 @@ voice_cache/
 data/
 
 .env
+
+Jarvis.exe
+_build_exe/

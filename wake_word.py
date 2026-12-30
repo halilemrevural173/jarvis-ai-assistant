@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır API yerel sesli uyandırma (wake word) ve dinleme kancası."""
+"""Robot Core v35.9 — Sıfır API yerel sesli uyandırma (wake word) ve dinleme kancası."""
 
 import threading
 import time

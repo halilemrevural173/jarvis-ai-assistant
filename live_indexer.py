@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Canlı Dosya İzleyici & Otomatik RAG Senkronizasyonu (sıfır API)."""
+"""Robot Core v35.9 — Canlı Dosya İzleyici & Otomatik RAG Senkronizasyonu (sıfır API)."""
 
 import os
 import threading

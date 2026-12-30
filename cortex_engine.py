@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Otonom Karar & Öncelik Motoru (Yürütücü Korteks, sıfır API)."""
+"""Robot Core v35.9 — Otonom Karar & Öncelik Motoru (Yürütücü Korteks, sıfır API)."""
 
 import datetime
 import re

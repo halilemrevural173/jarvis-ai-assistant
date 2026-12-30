@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır bağımlılık yerel Windows güç ve ekran kontrolü."""
+"""Robot Core v35.9 — Sıfır bağımlılık yerel Windows güç ve ekran kontrolü."""
 
 import ctypes
 import subprocess

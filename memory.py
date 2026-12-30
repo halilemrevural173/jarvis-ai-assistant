@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — SQLite WAL Veritabanı (WAL-Duyarlı Atomik Yedek + Güvenli Geri Yükleme + FTS5 + SM-2)."""
+"""Robot Core v35.9 — SQLite WAL Veritabanı (WAL-Duyarlı Atomik Yedek + Güvenli Geri Yükleme + FTS5 + SM-2)."""
 
 import os
 import re
@@ -240,7 +240,7 @@ class MemoryManager:
             self.conn.commit()
 
     def reopen_from_backup(self, backup_path: str):
-        # v35.2: Mevcut bağlantıyı kapatmadan ve -wal/-shm silmeden önce yedek dosyasını doğrula.
+        # v35.9: Mevcut bağlantıyı kapatmadan ve -wal/-shm silmeden önce yedek dosyasını doğrula.
         if not _sqlite_integrity_ok(backup_path):
             raise ValueError(f"Yedek dosyası eksik veya bozuk: {backup_path}")
         with self.lock:
@@ -970,7 +970,7 @@ class MemoryManager:
             month_tot = float(self.conn.execute(
                 "SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE timestamp >= ?", (month_start,)
             ).fetchone()[0])
-        # v35.2: push_ui_alert ve get_state lock dışında çağrılır.
+        # v35.9: push_ui_alert ve get_state lock dışında çağrılır.
         limit_tl = float(get_state("monthly_budget_tl") or DEFAULT_MONTHLY_BUDGET_TL)
         warn = ""
         if limit_tl > 0 and month_tot >= limit_tl * 0.8:
@@ -1597,7 +1597,7 @@ def _latest_db_mtime(db_path: str) -> float:
 
 
 def backup_database_if_changed():
-    """v35.2: WAL değişimlerini algılar, geçici dosyaya yedekler, doğrular ve atomik değiştirir."""
+    """v35.9: WAL değişimlerini algılar, geçici dosyaya yedekler, doğrular ve atomik değiştirir."""
     if not os.path.exists(DB_FILE):
         return
     today = datetime.now(TR_TZ).strftime("%Y-%m-%d")

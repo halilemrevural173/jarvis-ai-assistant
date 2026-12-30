@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Delta Sync: Drive yedekleme için sadece değişen dosyaları paketler (sıfır API)."""
+"""Robot Core v35.9 — Delta Sync: Drive yedekleme için sadece değişen dosyaları paketler (sıfır API)."""
 
 import datetime
 import hashlib

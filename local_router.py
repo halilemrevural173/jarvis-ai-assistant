@@ -11,7 +11,8 @@ import settings
 
 def try_local_intent(text: str, suite=None) -> Optional[str]:
     """Basit komutları LLM'e gitmeden 0 ms'de yerel olarak yanıtlar."""
-    t = (text or "").strip().lower()
+    raw = (text or "").strip()
+    t = settings.tr_lower(raw)
     if not t:
         return None
 
@@ -110,7 +111,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
         except Exception as exc:
             return f"Medya kontrolü çalışmadı: {exc}"
 
-    if t in ("sesi aç", "sesi ac", "sesi yükselt", "sesi yukselt"):
+    if t in ("sesi yükselt", "sesi yukselt", "bilgisayar sesini aç", "bilgisayar sesini ac"):
         try:
             from media_ctrl import media_action
             _ok, msg = media_action("vol_up")
@@ -126,7 +127,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
         except Exception as exc:
             return f"Ses kontrolü çalışmadı: {exc}"
 
-    if t in ("sessize al", "sesi kapat", "mute"):
+    if t in ("sessize al", "bilgisayar sesini kapat", "mute"):
         try:
             from media_ctrl import media_action
             _ok, msg = media_action("mute")
@@ -157,7 +158,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Pano temizlenemedi: {exc}"
 
     if t.startswith("telegrama gönder ") or t.startswith("telegrama gonder ") or t.startswith("telefona gönder ") or t.startswith("telefona gonder "):
-        msg_body = t.split(" ", 2)[-1].strip()
+        msg_body = raw.split(" ", 2)[-1].strip()
         try:
             from telegram_bridge import send_telegram_message
             _ok, res = send_telegram_message(msg_body)
@@ -287,7 +288,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Klasör açılamadı: {exc}"
 
     if t.startswith("not al ") or t.startswith("not ekle "):
-        body = t.split(" ", 2)[-1].strip()
+        body = raw.split(" ", 2)[-1].strip()
         try:
             from note_pad import add_note
             _ok, msg = add_note(body)
@@ -534,7 +535,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Bilgi grafiği durumu alınamadı: {exc}"
 
     if t.startswith("hatırla:") or t.startswith("hatirla:"):
-        body = t.split(":", 1)[-1].strip()
+        body = raw.split(":", 1)[-1].strip()
         parts = [x.strip() for x in body.split("|")]
         if len(parts) == 3:
             try:
@@ -581,7 +582,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Anlamsal hafıza durumu alınamadı: {exc}"
 
     if t.startswith("anlamsal kaydet:"):
-        body = t.split(":", 1)[-1].strip()
+        body = raw.split(":", 1)[-1].strip()
         try:
             from semantic_memory import add_memory
             return add_memory(body)[1]
@@ -656,7 +657,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Zaman makinesi durumu alınamadı: {exc}"
 
     if t.startswith("snapshot:"):
-        lbl = t.split(":", 1)[-1].strip()
+        lbl = raw.split(":", 1)[-1].strip()
         try:
             from time_machine import create_snapshot
             return create_snapshot(lbl)[1]
@@ -709,7 +710,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"MemOS durumu alınamadı: {exc}"
 
     if t.startswith("çekirdek bellek:") or t.startswith("cekirdek bellek:"):
-        body = t.split(":", 1)[-1].strip()
+        body = raw.split(":", 1)[-1].strip()
         try:
             from mem_os import write_tier
             return write_tier("core", body)[1]
@@ -717,7 +718,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Core bellek hatası: {exc}"
 
     if t.startswith("çalışma belleği:") or t.startswith("calisma bellegi:"):
-        body = t.split(":", 1)[-1].strip()
+        body = raw.split(":", 1)[-1].strip()
         try:
             from mem_os import write_tier
             return write_tier("working", body)[1]
@@ -769,7 +770,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Code Runner durumu alınamadı: {exc}"
 
     if t.startswith("kod çalıştır:") or t.startswith("kod calistir:") or t.startswith("py:"):
-        code = t.split(":", 1)[-1].strip()
+        code = raw.split(":", 1)[-1].strip()
         try:
             from code_runner import run_safe_python
             return run_safe_python(code)
@@ -862,7 +863,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
         except Exception as exc:
             return f"Delta durumu hatası: {exc}"
 
-    if any(k in t for k in ("ekranı tara", "ekrani tara", "screen brain", "panodaki hata", "aktif pencere")):
+    if any(k in t for k in ("ekranı tara", "ekrani tara", "screen brain", "panodaki hata")):
         try:
             from screen_brain import scan_screen_context
             return scan_screen_context()
@@ -997,7 +998,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Task Scheduler hatası: {exc}"
 
     if t.startswith("not al:") or t.startswith("not kaydet:"):
-        body = t.split(":", 1)[-1].strip()
+        body = raw.split(":", 1)[-1].strip()
         try:
             from note_vault import add_note
             return add_note(body)
@@ -1012,7 +1013,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
         except Exception as exc:
             return f"Note Vault arama hatası: {exc}"
 
-    if any(k in t for k in ("ağ durumu", "ag durumu", "net watchdog", "port durumu")):
+    if any(k in t for k in ("net watchdog", "port durumu")):
         try:
             from net_watchdog import format_net_status
             return format_net_status()
@@ -1041,7 +1042,7 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
             return f"Habit Tracker hatası: {exc}"
 
     if t.startswith("hesapla:"):
-        expr = t.split(":", 1)[-1].strip()
+        expr = raw.split(":", 1)[-1].strip()
         try:
             from quick_calc import calc_expression
             return calc_expression(expr)
@@ -1073,7 +1074,7 @@ def ask_ollama_fallback(prompt: str, model: str = "gemma3:4b", timeout: int = 20
         "stream": False,
     }).encode("utf-8")
     req = urllib.request.Request(
-        "http://127.0.0.1:11434/api/generate",
+        f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/generate",
         data=payload,
         headers={"Content-Type": "application/json"},
     )

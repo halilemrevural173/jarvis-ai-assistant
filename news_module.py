@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Aşama 4: Haber Modülü (RSS Çekme, 15 dk Önbellek, Kategoriler & Tek Cümle Özet)."""
+"""Robot Core v35.9 — Aşama 4: Haber Modülü (RSS Çekme, 15 dk Önbellek, Kategoriler & Tek Cümle Özet)."""
 
 import html
 import re
@@ -151,7 +151,7 @@ def fetch_news(
                 return cached[1][:lim]
 
     def _default_open(url: str, to_sec: int) -> bytes:
-        req = urllib.request.Request(url, headers={"User-Agent": "JarvisRobotCore/35.8"})
+        req = urllib.request.Request(url, headers={"User-Agent": "JarvisRobotCore/35.9"})
         with urllib.request.urlopen(req, timeout=to_sec) as resp:
             return resp.read()
 

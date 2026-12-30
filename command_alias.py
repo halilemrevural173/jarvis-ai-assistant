@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Command Alias: Tek kelimelik makro zincirleri (data/aliases.json, sıfır API)."""
+"""Robot Core v35.9 — Command Alias: Tek kelimelik makro zincirleri (data/aliases.json, sıfır API)."""
 
 import json
 from pathlib import Path

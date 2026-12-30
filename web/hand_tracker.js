@@ -1,4 +1,4 @@
-// web/hand_tracker.js — Robot Core v35.8 (Aşama 4: Onay Halkalı El Hareketleri)
+// web/hand_tracker.js — Robot Core v35.9 (Aşama 4: Onay Halkalı El Hareketleri)
 export class HandGestureController {
   constructor({
     onAction,

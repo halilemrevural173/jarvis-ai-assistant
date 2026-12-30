@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Yerel Ekran, Fare ve Klavye Otomasyon Ajanı (Win32 ctypes, sıfır API)."""
+"""Robot Core v35.9 — Yerel Ekran, Fare ve Klavye Otomasyon Ajanı (Win32 ctypes, sıfır API)."""
 
 import ctypes
 import time

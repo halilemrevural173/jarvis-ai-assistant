@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır API arka plan görev zamanlayıcısı ve proaktif eşik nöbetçisi."""
+"""Robot Core v35.9 — Sıfır API arka plan görev zamanlayıcısı ve proaktif eşik nöbetçisi."""
 
 import ctypes
 import datetime

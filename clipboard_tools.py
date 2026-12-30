@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır bağımlılık yerel Windows pano (clipboard) araçları."""
+"""Robot Core v35.9 — Sıfır bağımlılık yerel Windows pano (clipboard) araçları."""
 
 import ctypes
 import subprocess

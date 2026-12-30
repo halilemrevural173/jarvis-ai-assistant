@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Yerel Sistem & Donanım İzleme (CPU, RAM, Disk, Pil)."""
+"""Robot Core v35.9 — Yerel Sistem & Donanım İzleme (CPU, RAM, Disk, Pil)."""
 
 import ctypes
 import shutil

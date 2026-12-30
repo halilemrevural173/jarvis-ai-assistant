@@ -2,7 +2,11 @@
 """Standart Tool Şeması ve Otomatik Argüman Doğrulama (Bağımsız / Pydantic gerektirmez)."""
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Tuple
+
+
+def _tr_lower(text: str) -> str:
+    return (text or "").replace("İ", "i").replace("I", "ı").lower()
 
 
 @dataclass
@@ -47,16 +51,23 @@ CORE_TOOL_SCHEMAS: Dict[str, ToolSchema] = {
 def validate_tool_args(tool_name: str, raw_args: Dict[str, Any]) -> Tuple[bool, Dict[str, Any], str]:
     """Argümanları normalize eder ve şemaya göre doğrular. (ok, temiz_args, hata_ipucu) döndürür."""
     schema = CORE_TOOL_SCHEMAS.get(tool_name)
-    args = dict(raw_args or {})
+    args = dict(raw_args) if isinstance(raw_args, dict) else {}
     if not schema:
         return True, args, ""
 
-    # Alias normalizasyonu
-    for old_key, new_key in schema.aliases.items():
-        if old_key in args and new_key not in args:
-            args[new_key] = args.pop(old_key)
+    # Büyük/küçük harf duyarsız alias normalizasyonu
+    alias_map = {str(k).lower(): v for k, v in schema.aliases.items()}
+    for key in list(args.keys()):
+        low_key = str(key).lower()
+        canonical = alias_map.get(low_key)
+        if canonical and canonical not in args:
+            args[canonical] = args.pop(key)
 
-    missing = [k for k in schema.required if not str(args.get(k, "")).strip()]
+    missing = []
+    for k in schema.required:
+        val = args.get(k)
+        if val is None or not str(val).strip():
+            missing.append(k)
     if missing:
         hint = (
             f"Eksik argüman: {', '.join(missing)} | "
@@ -65,7 +76,7 @@ def validate_tool_args(tool_name: str, raw_args: Dict[str, Any]) -> Tuple[bool, 
         return False, args, hint
 
     for key, allowed in schema.allowed_values.items():
-        val = str(args.get(key, "")).strip().lower()
+        val = _tr_lower(str(args.get(key, "")).strip())
         if val not in allowed:
             hint = f"Geçersiz '{key}' değeri: '{val}' | Geçerli: {', '.join(allowed)}"
             return False, args, hint

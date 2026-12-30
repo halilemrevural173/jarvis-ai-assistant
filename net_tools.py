@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Sıfır bağımlılık yerel ağ, IP, Wi-Fi ve ping araçları."""
+"""Robot Core v35.9 — Sıfır bağımlılık yerel ağ, IP, Wi-Fi ve ping araçları."""
 
 import re
 import socket

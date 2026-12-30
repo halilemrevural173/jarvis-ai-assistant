@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Zamanlayıcı (Kilitlenmesiz Pomodoro), SSRF Redirect Koruması, Spor/F1 Alarmları, Sahneler, Self-Test & MCP Araç Köprüsü."""
+"""Robot Core v35.9 — Zamanlayıcı (Kilitlenmesiz Pomodoro), SSRF Redirect Koruması, Spor/F1 Alarmları, Sahneler, Self-Test & MCP Araç Köprüsü."""
 
 import os
 import io
@@ -660,7 +660,7 @@ class TimerAndSportsSuite:
         return None
 
     def start_pomodoro(self, minutes: int = 25, subject: str = "Genel", with_lofi: bool = False) -> str:
-        # v35.2: DB/state/ses çağrıları self.lock DIŞINDA yapılır (kilitlenme önlendi).
+        # v35.9: DB/state/ses çağrıları self.lock DIŞINDA yapılır (kilitlenme önlendi).
         with self.lock:
             partial = self._pop_partial_pomo_locked() if self.pomo_timer else None
             if self.pomo_timer:
@@ -716,7 +716,7 @@ class TimerAndSportsSuite:
         return text
 
     def _finish_pomo(self, gen: int):
-        # v35.2: Lock yalnızca durum sıfırlama için tutulur; log_study/speak/earcon lock dışında çalışır.
+        # v35.9: Lock yalnızca durum sıfırlama için tutulur; log_study/speak/earcon lock dışında çalışır.
         with self.lock:
             if gen != self._pomo_gen:
                 return

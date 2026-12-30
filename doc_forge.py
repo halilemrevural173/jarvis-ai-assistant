@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.8 — Doc Forge: Otomatik README.md & COMMANDS.md üretici (sıfır API)."""
+"""Robot Core v35.9 — Doc Forge: Otomatik README.md & COMMANDS.md üretici (sıfır API)."""
 
 import ast
 import re
@@ -43,7 +43,7 @@ def generate_docs() -> str:
     triggers = _collect_router_triggers()
 
     readme_lines = [
-        "# Jarvis AI Assistant (`robot_core` v35.8)",
+        "# Jarvis AI Assistant (`robot_core` v35.9)",
         "",
         "Tamamen yerel, sıfır API zorunluluğunda çalışan modüler Python kişisel yapay zeka asistanı.",
         "",
