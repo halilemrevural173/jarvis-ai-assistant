@@ -12,7 +12,7 @@ from settings import (
 )
 from security import issue_web_session_token
 def stop_global_hotkey_listener():
-    """Tkinter mod?l?n? zorunlu y?klemeden kapan?? uyumlulu?u sa?lar."""
+    """Tkinter modülünü zorunlu yüklemeden kapanış uyumluluğu sağlar."""
     try:
         import sys
         mod = sys.modules.get("desktop_ui")

@@ -376,14 +376,18 @@ def restore_latest_backup(target: str = "db", memory=None) -> str:
     safety_copy = os.path.join(BACKUP_DIR, f"before_restore_{int(time.time())}.db")
     try:
         if os.path.exists(DB_FILE):
-            c_cur = sqlite3.connect(DB_FILE, timeout=5.0)
-            c_safe = sqlite3.connect(safety_copy)
+            c_cur = None
+            c_safe = None
             try:
+                c_cur = sqlite3.connect(DB_FILE, timeout=5.0)
+                c_safe = sqlite3.connect(safety_copy)
                 c_cur.backup(c_safe, pages=64)
                 c_safe.commit()
             finally:
-                c_safe.close()
-                c_cur.close()
+                if c_safe is not None:
+                    c_safe.close()
+                if c_cur is not None:
+                    c_cur.close()
         if memory is not None:
             memory.reopen_from_backup(files[-1])
         return f"Veritabanı yedeği güvenli şekilde geri yüklendi ({os.path.basename(files[-1])})."
@@ -1699,7 +1703,7 @@ def build_unified_tools(memory, suite: TimerAndSportsSuite, live_mgr):
             return suite.get_f1_next()
         if any(k in s for k in ("fikstür", "fikstur", "takvim", "program", "fixture")):
             return suite.get_gs_info("fixtures")
-        if any(k in s for k in ("maç", "mac", "gol", "galatasaray", "gs", "skor", "canlı", "canli", "live")):
+        if re.search(r"\b(maç|mac|gol|galatasaray|gs|skor|canlı|canli|live)\b", s):
             try:
                 from sports_live import fetch_gs_live_match
                 m = fetch_gs_live_match(force=True)
