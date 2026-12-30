@@ -1,0 +1,54 @@
+=== JARVIS MODUL HARITASI (123 kok .py dosyasi) ===
+
+--- EN BUYUK 15 DOSYA (satir) ---
+  services                      1859 satir  (gelen=5, giden=9)
+  memory                        1642 satir  (gelen=2, giden=2)
+  settings                      1452 satir  (gelen=26, giden=0)
+  commands                      1347 satir  (gelen=3, giden=11)
+  local_router                  1087 satir  (gelen=8, giden=75)
+  web_server                     851 satir  (gelen=1, giden=11)
+  ai_router                      827 satir  (gelen=6, giden=4)
+  audio                          784 satir  (gelen=5, giden=5)
+  desktop_ui                     574 satir  (gelen=2, giden=4)
+  security                       545 satir  (gelen=9, giden=1)
+  live_mgr                       488 satir  (gelen=1, giden=2)
+  plugins_mgr                    433 satir  (gelen=3, giden=1)
+  snapshot_mgr                   382 satir  (gelen=3, giden=1)
+  rag                            363 satir  (gelen=4, giden=1)
+  oled_worker                    336 satir  (gelen=1, giden=1)
+
+--- EN COK IMPORT EDILEN 15 CEKIRDEK MODUL ---
+  settings                     gelen=26  giden= 0
+  event_bus                    gelen=24  giden= 0
+  security                     gelen= 9  giden= 1
+  local_router                 gelen= 8  giden=75
+  policy_guard                 gelen= 7  giden= 1
+  sys_monitor                  gelen= 7  giden= 0
+  context_watcher              gelen= 7  giden= 0
+  ai_router                    gelen= 6  giden= 4
+  timer_reminder               gelen= 6  giden= 0
+  audio                        gelen= 5  giden= 5
+  local_rag                    gelen= 5  giden= 0
+  services                     gelen= 5  giden= 9
+  mem_os                       gelen= 5  giden= 2
+  power_ctrl                   gelen= 4  giden= 0
+  telemetry_api                gelen= 4  giden= 4
+
+--- KARSILIKLI/DONGUSEL IMPORTLAR (4 cift) ---
+  command_alias <-> local_router
+  cron_scheduler <-> local_router
+  local_router <-> task_scheduler
+  local_router <-> wake_word
+
+--- YETIM / 0 GELEN IMPORT ADAYLARI (11 dosya) ---
+  build_exe                      109 satir  (giden=0)
+  chaos_test                      65 satir  (giden=2)
+  clean_exit                      40 satir  (giden=2)
+  log_rotator                     31 satir  (giden=0)
+  mcp_check                       18 satir  (giden=0)
+  mcp_notes_server               289 satir  (giden=0)
+  memory_compact                  69 satir  (giden=0)
+  memory_tidy                     75 satir  (giden=0)
+  reflex_engine                   71 satir  (giden=1)
+  vision_capture                  34 satir  (giden=0)
+  yedek_al                        29 satir  (giden=0)
