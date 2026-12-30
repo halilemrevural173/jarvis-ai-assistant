@@ -394,7 +394,7 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 self.send_response(204)
                 self.end_headers()
                 return
-                    if path == "/api/preferences":
+        if path == "/api/preferences":
             from profile_config import get_preferences
             return self._send_json({"ok": True, "preferences": get_preferences()})
         if path == "/api/health":
@@ -577,7 +577,7 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
             if body_err == 413:
                 return self._json({"error": "İstek gövdesi çok büyük (maks. 20 MB)."}, 413)
 
-                    if path == "/api/preferences":
+        if path == "/api/preferences":
             from profile_config import save_preferences
             saved = save_preferences(data if isinstance(data, dict) else {})
             return self._send_json({"ok": True, "preferences": saved})
