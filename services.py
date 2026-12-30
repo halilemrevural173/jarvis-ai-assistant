@@ -912,16 +912,16 @@ class TimerAndSportsSuite:
                         data = json.loads(r.read().decode())
                     for ev in data.get("events", []):
                         from profile_config import get_favorite_clubs as _gfc
-                    _clubs_l = [c.lower() for c in _gfc()]
-                    if _clubs_l and any(c in (ev.get("name", "")).lower() for c in _clubs_l):
+                        _clubs_l = [c.lower() for c in _gfc()]
+                        if _clubs_l and any(c in (ev.get("name", "")).lower() for c in _clubs_l):
                             comps = (ev.get("competitions") or [{}])[0].get("competitors", [])
                             if len(comps) >= 2:
                                 return f"{comps[0]['team']['shortDisplayName']} {comps[0].get('score', 0)} - {comps[1].get('score', 0)} {comps[1]['team']['shortDisplayName']}"
                 except Exception:
                     continue
             from profile_config import get_favorite_clubs as _gfc
-                _cname = (_gfc() or ["seçili kulüp"])[0]
-                return f"Şu an canlı {_cname} maçı bulunamadı."
+            _cname = (_gfc() or ["seçili kulüp"])[0]
+            return f"Şu an canlı {_cname} maçı bulunamadı."
 
         with self.lock:
             if self.gs_cache and (time.time() - self.gs_updated) <= 43200:
