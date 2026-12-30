@@ -92,7 +92,7 @@ def _loop(poll_sec: float = 20.0) -> None:
                     _LAST_FIRED[key] = "done"
                     cmd = job.get("command", "")
                     try:
-                        from local_router import try_local_intent
+                        from intent_bus import dispatch_intent as try_local_intent
                         res = try_local_intent(cmd)
                         if res:
                             print(f"[CRON {hhmm}] '{cmd}' -> {res}")

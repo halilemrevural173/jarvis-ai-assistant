@@ -39,7 +39,7 @@ def run_alias(name: str) -> str:
         return f"Makro bulunamadı: '{key}' (kayıtlılar: {', '.join(aliases.keys())})"
     steps = aliases[key]
     results = [f"Makro çalıştırıldı -> '{key}' ({len(steps)} adım):"]
-    from local_router import try_local_intent
+    from intent_bus import dispatch_intent as try_local_intent
     for s in steps:
         if s.strip().lower() == key:
             continue

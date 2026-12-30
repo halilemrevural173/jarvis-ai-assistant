@@ -1085,3 +1085,11 @@ def ask_ollama_fallback(prompt: str, model: str = "gemma3:4b", timeout: int = 20
     except Exception as exc:
         settings.log_event(f"[LOCAL-ROUTER] Ollama fallback hatası: {exc}")
     return None
+
+
+# Döngüsel importları önlemek için intent_bus kaydı
+try:
+    from intent_bus import register_intent_handler as _reg_intent_handler
+    _reg_intent_handler(try_local_intent)
+except Exception:
+    pass

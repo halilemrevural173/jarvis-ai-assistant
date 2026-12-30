@@ -72,7 +72,7 @@ def tick_due_tasks() -> List[str]:
             continue
 
         try:
-            from local_router import try_local_intent
+            from intent_bus import dispatch_intent as try_local_intent
             res = try_local_intent(cmd)
             t["last_run_date"] = today
             t["today_fail_count"] = 0

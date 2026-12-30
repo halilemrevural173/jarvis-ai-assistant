@@ -57,7 +57,7 @@ def _dispatch_command(cmd: str) -> None:
             pass
         return
     try:
-        from local_router import try_local_intent
+        from intent_bus import dispatch_intent as try_local_intent
         res = try_local_intent(cmd)
         if res:
             print(f"[WAKE-WORD] Komut: {cmd}\n[YANIT] {res}")
