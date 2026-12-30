@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Tek komutla çoklu aksiyon çalıştıran Makro / Rutin Motoru."""
+"""Robot Core v35.10 — Tek komutla çoklu aksiyon çalıştıran Makro / Rutin Motoru."""
 
 from typing import Callable, Dict, List, Tuple
 

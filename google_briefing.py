@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Salt okunur Gmail ve Google Takvim sabah brifingi bağlayıcısı."""
+"""Robot Core v35.10 — Salt okunur Gmail ve Google Takvim sabah brifingi bağlayıcısı."""
 
 import datetime
 import os

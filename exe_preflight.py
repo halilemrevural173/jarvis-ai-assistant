@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — EXE Preflight: PyInstaller öncesi yol, hiddenimport ve spec denetçisi (sıfır API)."""
+"""Robot Core v35.10 — EXE Preflight: PyInstaller öncesi yol, hiddenimport ve spec denetçisi (sıfır API)."""
 
 import importlib.util
 from pathlib import Path

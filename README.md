@@ -1,10 +1,10 @@
 <img width="1917" height="1022" alt="Ekran görüntüsü 2026-12-27 233121" src="https://github.com/user-attachments/assets/ef3bb403-7790-4886-a9f7-bb19ebdda6fb" />
 <img width="1917" height="1022" alt="Ekran görüntüsü 2026-12-27 233121" src="https://github.com/user-attachments/assets/0a9d5107-81fe-4a6b-9997-ae5258a541dd" />
-# Jarvis / Robot Core (v35.9)
+# Jarvis / Robot Core (v35.10)
 
 A modular Python AI assistant for desktop, mobile control panel (PWA), and a future ESP32 robot body — featuring multi-tier LLM routing (Gemini + local Ollama fallback), natural streaming TTS with barge-in, RAG study memory, MCP support, and live sports/F1 alerts.
 
-> **Quick Download (Windows):** You can download the ready-to-run portable `.exe` from the [Releases (v35.9)](https://github.com/halilemrevural173/jarvis-ai-assistant/releases/latest) page.
+> **Quick Download (Windows):** You can download the ready-to-run portable `.exe` from the [Releases (v35.10)](https://github.com/halilemrevural173/jarvis-ai-assistant/releases/latest) page.
 
 ## Key Features
 - **Multi-Tier AI Router (`ai_router.py` + `local_router.py`):** Gemini API key rotation, model backoff, 0 ms local commands, and automatic offline fallback to local `gemma3:4b` (Ollama) during outages or quota limits.
@@ -64,7 +64,7 @@ python self_diag.py
 ---
 
 ### Türkçe Özet
-Kişisel bilgisayar, mobil kontrol paneli (PWA) ve gelecekteki ESP32 robot gövdesi için modüler Python yapay zeka asistanı. Hazır Windows sürümünü [Releases (v35.9)](https://github.com/halilemrevural173/jarvis-ai-assistant/releases/latest) sayfasından indirip `.env.example` dosyasının adını `.env` yaparak kendi API anahtarlarınızla çalıştırabilirsiniz.
+Kişisel bilgisayar, mobil kontrol paneli (PWA) ve gelecekteki ESP32 robot gövdesi için modüler Python yapay zeka asistanı. Hazır Windows sürümünü [Releases (v35.10)](https://github.com/halilemrevural173/jarvis-ai-assistant/releases/latest) sayfasından indirip `.env.example` dosyasının adını `.env` yaparak kendi API anahtarlarınızla çalıştırabilirsiniz.
 
 ## License
 Released under the [MIT License](LICENSE).

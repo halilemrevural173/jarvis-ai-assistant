@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Aşama 4 Birim Test Paketi (Dış bağımlılık / internet gerektirmez)."""
+"""Robot Core v35.10 — Aşama 4 Birim Test Paketi (Dış bağımlılık / internet gerektirmez)."""
 
 import ast
 import unittest

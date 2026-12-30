@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Log Rotator: Büyük log/jsonl dosyalarını otomatik .bak olarak döndürür."""
+"""Robot Core v35.10 — Log Rotator: Büyük log/jsonl dosyalarını otomatik .bak olarak döndürür."""
 
 from pathlib import Path
 from typing import List

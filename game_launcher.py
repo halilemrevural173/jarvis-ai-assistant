@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Steam (.acf) ve Epic Games (.item) Yerel Oyun Başlatıcı."""
+"""Robot Core v35.10 — Steam (.acf) ve Epic Games (.item) Yerel Oyun Başlatıcı."""
 
 import json
 import os

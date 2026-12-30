@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Health Check: Tek komutluk 0-100 sistem sağlık skoru (sıfır API)."""
+"""Robot Core v35.10 — Health Check: Tek komutluk 0-100 sistem sağlık skoru (sıfır API)."""
 
 import shutil
 import socket

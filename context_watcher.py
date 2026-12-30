@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Otomatik Ekran & Uygulama Farkındalığı + Odak Modu Bekçisi."""
+"""Robot Core v35.10 — Otomatik Ekran & Uygulama Farkındalığı + Odak Modu Bekçisi."""
 
 import ctypes
 import threading

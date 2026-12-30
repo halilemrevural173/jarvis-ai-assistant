@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Backup Verifier: dist/ altındaki son .zip yedeğini doğrular (sıfır API)."""
+"""Robot Core v35.10 — Backup Verifier: dist/ altındaki son .zip yedeğini doğrular (sıfır API)."""
 
 import zipfile
 from pathlib import Path

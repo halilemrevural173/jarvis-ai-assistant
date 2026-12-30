@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Dağıtık Beyin (Mesh Node): PC + Telefon + ESP32 LAN/UDP Ağ Köprüsü."""
+"""Robot Core v35.10 — Dağıtık Beyin (Mesh Node): PC + Telefon + ESP32 LAN/UDP Ağ Köprüsü."""
 
 import datetime
 import json

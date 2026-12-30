@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Yerel Vektör & Anlamsal Hafıza (Saf Python TF-IDF + Kosinüs Benzerliği, sıfır API)."""
+"""Robot Core v35.10 — Yerel Vektör & Anlamsal Hafıza (Saf Python TF-IDF + Kosinüs Benzerliği, sıfır API)."""
 
 import datetime
 import math

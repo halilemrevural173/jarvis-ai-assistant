@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""GitHub arındırma ve push öncesi tek komutluk kontrol betiği (v35.9)."""
+"""GitHub arındırma ve push öncesi tek komutluk kontrol betiği (v35.10)."""
 
 import json
 import py_compile
@@ -107,7 +107,7 @@ def check_regressions() -> list[str]:
 
 
 def main() -> int:
-    print("=== Jarvis Pre-Push Check (v35.9) ===")
+    print("=== Jarvis Pre-Push Check (v35.10) ===")
     all_errors: list[str] = []
 
     steps = [

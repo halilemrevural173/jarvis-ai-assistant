@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Quick Hotkey: Win32 ctypes global kısayol yöneticisi (Ctrl+Alt+J, sıfır API)."""
+"""Robot Core v35.10 — Quick Hotkey: Win32 ctypes global kısayol yöneticisi (Ctrl+Alt+J, sıfır API)."""
 
 import ctypes
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — File Watcher: Klasör değişiklik tarayıcı & Event Bus tetikleyici (sıfır API)."""
+"""Robot Core v35.10 — File Watcher: Klasör değişiklik tarayıcı & Event Bus tetikleyici (sıfır API)."""
 
 import json
 from pathlib import Path

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Sıfır bağımlılık yerel hızlı not alma, listeleme ve arama."""
+"""Robot Core v35.10 — Sıfır bağımlılık yerel hızlı not alma, listeleme ve arama."""
 
 import datetime
 import json

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Gemini Router (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b) & 0-API Yerel Niyet Yönlendirici."""
+"""Robot Core v35.10 — Gemini Router (3 Kademeli Akıllı Yönlendirme + Ollama gemma3:4b) & 0-API Yerel Niyet Yönlendirici."""
 
 import os
 import re
@@ -794,7 +794,7 @@ def run_agent_loop(
     }
 
 
-# --- v35.9+ Otomatik Bağlantı: local_router (0 ms) + self_heal (Circuit Breaker) ---
+# --- v35.10+ Otomatik Bağlantı: local_router (0 ms) + self_heal (Circuit Breaker) ---
 def route_with_local_and_heal(prompt: str, suite=None, fallback_fn=None) -> str:
     """Önce 0 ms yerel komutları dener, gerekirse fallback_fn çağırıp self_heal ile korur."""
     try:

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Masaüstü Kontrol Merkezi (Kapanış 'pass' Düzeltmesi + UTF-8 Pin İkonu + Thread-Safe Tray)."""
+"""Robot Core v35.10 — Masaüstü Kontrol Merkezi (Kapanış 'pass' Düzeltmesi + UTF-8 Pin İkonu + Thread-Safe Tray)."""
 
 import os
 import re

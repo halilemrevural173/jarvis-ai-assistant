@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Perf Profiler: Yerel komut ve modül yanıt süresi (ms) ölçer (sıfır API)."""
+"""Robot Core v35.10 — Perf Profiler: Yerel komut ve modül yanıt süresi (ms) ölçer (sıfır API)."""
 
 import json
 import time

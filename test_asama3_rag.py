@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Aşama 3 Birim Testleri (settings, security ve rag.py float32 BLOB)."""
+"""Robot Core v35.10 — Aşama 3 Birim Testleri (settings, security ve rag.py float32 BLOB)."""
 
 import json
 import sqlite3
@@ -54,7 +54,7 @@ class _DummyMemory:
 
 class TestAsama3SettingsAndSecurity(unittest.TestCase):
     def test_settings_version_and_ollama_ram_guard(self):
-        self.assertEqual(settings.APP_VERSION, "v35.9")
+        self.assertEqual(settings.APP_VERSION, "v35.10")
         self.assertEqual(settings.OLLAMA_KEEP_ALIVE, "0")
 
     def test_security_weak_pin(self):
@@ -75,7 +75,7 @@ class TestAsama3SettingsAndSecurity(unittest.TestCase):
         self.assertFalse(ok_meta)
 
     def test_security_password_encryption_roundtrip(self):
-        payload = b"Robot Core v35.9 gizli yedek"
+        payload = b"Robot Core v35.10 gizli yedek"
         enc = security.encrypt_bytes_with_password(payload, "GucluParola!2026")
         dec = security.decrypt_bytes_with_password(enc, "GucluParola!2026")
         self.assertEqual(dec, payload)

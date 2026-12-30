@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Sıfır API yerel Windows medya kontrolü (Spotify, YouTube vb.)."""
+"""Robot Core v35.10 — Sıfır API yerel Windows medya kontrolü (Spotify, YouTube vb.)."""
 
 import ctypes
 import ctypes.wintypes as wt

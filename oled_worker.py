@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Ayrı Süreçte (Subprocess) Çalışan OLED Gözler (Ses Çakışmasız + Konsol Penceresiz)."""
+"""Robot Core v35.10 — Ayrı Süreçte (Subprocess) Çalışan OLED Gözler (Ses Çakışmasız + Konsol Penceresiz)."""
 
 import os
 import sys

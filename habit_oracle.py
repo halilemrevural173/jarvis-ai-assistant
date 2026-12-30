@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Alışkanlık & Öngörü Motoru (SQLite zaman/frekans modeli, sıfır API)."""
+"""Robot Core v35.10 — Alışkanlık & Öngörü Motoru (SQLite zaman/frekans modeli, sıfır API)."""
 
 import datetime
 import sqlite3

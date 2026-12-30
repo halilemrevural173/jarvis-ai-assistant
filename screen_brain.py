@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Screen Brain: Aktif pencere başlığı & panodaki hata/traceback yakalayıcı (sıfır API)."""
+"""Robot Core v35.10 — Screen Brain: Aktif pencere başlığı & panodaki hata/traceback yakalayıcı (sıfır API)."""
 
 import ctypes
 import ctypes.wintypes as wt

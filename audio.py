@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Seslendirme (Aşama 3: Nesil Sayacıyla Yarışsız İptal + Thread-Safe WakeWord)."""
+"""Robot Core v35.10 — Seslendirme (Aşama 3: Nesil Sayacıyla Yarışsız İptal + Thread-Safe WakeWord)."""
 
 import os
 import re
@@ -235,7 +235,7 @@ def _remove_file_quiet(fp: str):
 
 
 def _offline_tts_windows(text: str):
-    """v35.9: stdin + UTF-8 + CREATE_NO_WINDOW ile güvenli çevrimdışı SAPI seslendirme."""
+    """v35.10: stdin + UTF-8 + CREATE_NO_WINDOW ile güvenli çevrimdışı SAPI seslendirme."""
     if os.name != "nt":
         return
     clean = (text or "").replace("\r", " ").replace("\n", " ").strip()
@@ -435,7 +435,7 @@ def speak(text: str, force: bool = False):
             snippet = snippet.rsplit(" ", 1)[0]
         clean = "Detayları ekrana yazdım. Özetle: " + snippet
 
-    # v35.9: Sessiz modda artık bip (earcon) de çalınmaz.
+    # v35.10: Sessiz modda artık bip (earcon) de çalınmaz.
     if get_state("silent_mode") and not force:
         log_event("[SPEAK] Engellendi: silent_mode=True (robot_settings.json veya Sessiz düğmesi).")
         return
@@ -510,7 +510,7 @@ def speak(text: str, force: bool = False):
 
 
 def play_earcon(kind: str = "ok", force: bool = False):
-    """v35.9: silent_mode açıkken force=True değilse bip sesi çalınmaz."""
+    """v35.10: silent_mode açıkken force=True değilse bip sesi çalınmaz."""
     if get_state("silent_mode") and not force:
         return
 
@@ -737,7 +737,7 @@ class WakeWordWatcher:
                     pass
 
 
-# --- v35.9 Barge-in & Streaming TTS Koprusu ---
+# --- v35.10 Barge-in & Streaming TTS Koprusu ---
 try:
     from barge_in import BargeInController as _BargeInController
     barge_in_coord = _BargeInController()

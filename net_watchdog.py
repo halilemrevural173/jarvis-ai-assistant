@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Net Watchdog: İnternet ve yerel port izleyici (sıfır API)."""
+"""Robot Core v35.10 — Net Watchdog: İnternet ve yerel port izleyici (sıfır API)."""
 
 import socket
 from typing import Dict, List, Tuple

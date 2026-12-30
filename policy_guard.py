@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Merkezi Yetki, Onay & Güvenlik Duvarı (Seviye 1/2/3 + JSONL Audit Log, sıfır API)."""
+"""Robot Core v35.10 — Merkezi Yetki, Onay & Güvenlik Duvarı (Seviye 1/2/3 + JSONL Audit Log, sıfır API)."""
 
 import datetime
 import json

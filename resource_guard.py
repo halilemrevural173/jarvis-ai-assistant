@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Resource Guard: Süreç belleği ve sistem kaynağı bekçisi (sıfır API)."""
+"""Robot Core v35.10 — Resource Guard: Süreç belleği ve sistem kaynağı bekçisi (sıfır API)."""
 
 import ctypes
 import ctypes.wintypes as wt

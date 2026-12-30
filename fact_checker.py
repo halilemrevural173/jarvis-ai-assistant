@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Fact Checker: Hafıza blokları arası çelişki dedektörü (sıfır API)."""
+"""Robot Core v35.10 — Fact Checker: Hafıza blokları arası çelişki dedektörü (sıfır API)."""
 
 from typing import List, Tuple
 

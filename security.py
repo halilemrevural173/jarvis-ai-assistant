@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Güvenlik Modülü (DPAPI, PIN Hash/Lockout, Webhook Lockout, SSRF, Maskeleme, Şifreleme)."""
+"""Robot Core v35.10 — Güvenlik Modülü (DPAPI, PIN Hash/Lockout, Webhook Lockout, SSRF, Maskeleme, Şifreleme)."""
 
 import base64
 import ctypes

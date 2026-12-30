@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Sıfır bağımlılık hızlı klasör, uygulama ve web başlatıcı."""
+"""Robot Core v35.10 — Sıfır bağımlılık hızlı klasör, uygulama ve web başlatıcı."""
 
 import os
 import subprocess

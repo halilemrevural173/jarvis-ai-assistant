@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Code Runner: AST Filtreli İzole Subprocess Python Çalıştırıcı (sıfır API)."""
+"""Robot Core v35.10 — Code Runner: AST Filtreli İzole Subprocess Python Çalıştırıcı (sıfır API)."""
 
 import ast
 import os

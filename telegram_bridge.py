@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Sıfır bağımlılık Telegram Bot uzaktan bildirim & komut köprüsü."""
+"""Robot Core v35.10 — Sıfır bağımlılık Telegram Bot uzaktan bildirim & komut köprüsü."""
 
 import json
 import os

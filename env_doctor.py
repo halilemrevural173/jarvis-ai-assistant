@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Env Doctor: Python, OS ve opsiyonel paket denetçisi (sıfır API)."""
+"""Robot Core v35.10 — Env Doctor: Python, OS ve opsiyonel paket denetçisi (sıfır API)."""
 
 import importlib.util
 import platform
@@ -15,7 +15,7 @@ def run_env_doctor() -> str:
         ok = importlib.util.find_spec(pkg) is not None
         statuses.append(f"{pkg}:{'OK' if ok else 'YOK'}")
 
-    ver_file = "35.9.0"
+    ver_file = "35.10.0"
     try:
         from pathlib import Path
         vp = Path(__file__).resolve().parent / "VERSION"

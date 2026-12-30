@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Web/Mobil panel için canlı telemetri toplayıcı + tek tık rutin API yardımcısı."""
+"""Robot Core v35.10 — Web/Mobil panel için canlı telemetri toplayıcı + tek tık rutin API yardımcısı."""
 
 from typing import Any, Dict
 

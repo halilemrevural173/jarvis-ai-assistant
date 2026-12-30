@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Kokpit HUD v2: Canlı İzleme & Tek Tıkla Kontrol Paneli (http://127.0.0.1:8770)."""
+"""Robot Core v35.10 — Kokpit HUD v2: Canlı İzleme & Tek Tıkla Kontrol Paneli (http://127.0.0.1:8770)."""
 
 import json
 import threading

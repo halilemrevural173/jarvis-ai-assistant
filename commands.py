@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Çevrimdışı '/' Komutları, Dry-Run Onay, Sıralı Streaming TTS & Thought-Signature Korumalı Araç Döngüsü."""
+"""Robot Core v35.10 — Çevrimdışı '/' Komutları, Dry-Run Onay, Sıralı Streaming TTS & Thought-Signature Korumalı Araç Döngüsü."""
 
 import os
 import io

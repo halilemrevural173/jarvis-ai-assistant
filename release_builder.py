@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Release Builder: Temiz paketleme & sözdizimi/BOM kapısı (sıfır API)."""
+"""Robot Core v35.10 — Release Builder: Temiz paketleme & sözdizimi/BOM kapısı (sıfır API)."""
 
 import datetime
 import py_compile

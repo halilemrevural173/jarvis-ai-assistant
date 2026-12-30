@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Clipboard History: Son 30 pano kaydı ve hızlı arama (sıfır API)."""
+"""Robot Core v35.10 — Clipboard History: Son 30 pano kaydı ve hızlı arama (sıfır API)."""
 
 import datetime
 import json

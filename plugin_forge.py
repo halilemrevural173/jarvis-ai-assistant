@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Plugin Forge: plugins/ klasöründen sıcak yüklenebilir eklenti motoru (sıfır API)."""
+"""Robot Core v35.10 — Plugin Forge: plugins/ klasöründen sıcak yüklenebilir eklenti motoru (sıfır API)."""
 
 import ast
 import importlib.util

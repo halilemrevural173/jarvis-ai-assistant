@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Sıfır bağımlılık SQLite FTS5 yerel bilgi tabanı (RAG)."""
+"""Robot Core v35.10 — Sıfır bağımlılık SQLite FTS5 yerel bilgi tabanı (RAG)."""
 
 import os
 import sqlite3

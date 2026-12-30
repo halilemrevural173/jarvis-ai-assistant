@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — ESP32 WebSocket Köprüsü (Aşama 3: Makro İptal Event'i + Telemetri Doğrulama + Thread-Safe)."""
+"""Robot Core v35.10 — ESP32 WebSocket Köprüsü (Aşama 3: Makro İptal Event'i + Telemetri Doğrulama + Thread-Safe)."""
 
 import re
 import json

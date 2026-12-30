@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Quick Calc: eval kullanmayan AST tabanlı güvenli hesap makinesi (sıfır API)."""
+"""Robot Core v35.10 — Quick Calc: eval kullanmayan AST tabanlı güvenli hesap makinesi (sıfır API)."""
 
 import ast
 import operator

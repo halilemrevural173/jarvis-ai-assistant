@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Secret Scanner: GitHub öncesi sızıntı/token tarayıcı (sıfır API)."""
+"""Robot Core v35.10 — Secret Scanner: GitHub öncesi sızıntı/token tarayıcı (sıfır API)."""
 
 import re
 from pathlib import Path

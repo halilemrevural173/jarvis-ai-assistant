@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — PWA & Komuta Merkezi HTTP Sunucusu (Aşama 4: SSE Kararlılığı + PWA Service Worker + /api/health + /api/qr + /desktop + Güvenli Hata Yakalama)."""
+"""Robot Core v35.10 — PWA & Komuta Merkezi HTTP Sunucusu (Aşama 4: SSE Kararlılığı + PWA Service Worker + /api/health + /api/qr + /desktop + Güvenli Hata Yakalama)."""
 
 import os
 import io

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Single Instance: Aynı anda iki Jarvis çalışmasını önleyen PID kilidi."""
+"""Robot Core v35.10 — Single Instance: Aynı anda iki Jarvis çalışmasını önleyen PID kilidi."""
 
 import atexit
 import ctypes

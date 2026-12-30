@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Auto Architect: Salt-okuma mimari denetim & refactor planlayıcı (sıfır API)."""
+"""Robot Core v35.10 — Auto Architect: Salt-okuma mimari denetim & refactor planlayıcı (sıfır API)."""
 
 import ast
 from pathlib import Path

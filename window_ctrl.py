@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Sıfır bağımlılık yerel Windows pencere yönetimi."""
+"""Robot Core v35.10 — Sıfır bağımlılık yerel Windows pencere yönetimi."""
 
 import ctypes
 import ctypes.wintypes as wt

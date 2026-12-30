@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Task Scheduler: Hafif yerel saat/aralık zamanlayıcı (sıfır API)."""
+"""Robot Core v35.10 — Task Scheduler: Hafif yerel saat/aralık zamanlayıcı (sıfır API)."""
 
 import copy
 import datetime

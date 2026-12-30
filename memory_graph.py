@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Zamansal & İlişkisel Kişisel Bilgi Grafiği (SQLite, sıfır API)."""
+"""Robot Core v35.10 — Zamansal & İlişkisel Kişisel Bilgi Grafiği (SQLite, sıfır API)."""
 
 import datetime
 import sqlite3

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — MCP Bridge: Evrensel JSON-RPC 2.0 / MCP Araç Sunucusu (sıfır API)."""
+"""Robot Core v35.10 — MCP Bridge: Evrensel JSON-RPC 2.0 / MCP Araç Sunucusu (sıfır API)."""
 
 import json
 import sys
@@ -80,7 +80,7 @@ def handle_mcp_request(req: Any) -> Optional[Dict[str, Any]]:
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "jarvis-robot-core", "version": "v35.9"},
+                "serverInfo": {"name": "jarvis-robot-core", "version": "v35.10"},
             },
         }
 

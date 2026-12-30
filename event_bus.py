@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Merkezi Sinir Sistemi: Thread-Safe Pub-Sub Olay Yolu (sıfır API)."""
+"""Robot Core v35.10 — Merkezi Sinir Sistemi: Thread-Safe Pub-Sub Olay Yolu (sıfır API)."""
 
 import datetime
 import threading
@@ -101,7 +101,7 @@ if __name__ == "__main__":
         received.append((evt["topic"], evt["payload"]))
 
     on("sistem.basladi", _demo_listener)
-    emit("sistem.basladi", {"surum": "v35.9"}, source="self_test")
+    emit("sistem.basladi", {"surum": "v35.10"}, source="self_test")
     assert len(received) == 1, "EventBus dinleyici testi basarisiz!"
     print("[OK] event_bus.py test edildi ve hazir!")
     print(format_bus_status())

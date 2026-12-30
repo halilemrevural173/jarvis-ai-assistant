@@ -1,4 +1,4 @@
-# Jarvis Mimari Rehberi (`v35.9+`)
+# Jarvis Mimari Rehberi (`v35.10+`)
 
 Bu belge, Jarvis kod tabanının modüler paket yapısına geçiş iskeletini ve bağımlılık kurallarını tanımlar.
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Merkezi Yapılandırma, Durum, Günlükleme, Ayar Kalıcılığı, QR, Matematik & Sistem Yardımcıları.
+"""Robot Core v35.10 — Merkezi Yapılandırma, Durum, Günlükleme, Ayar Kalıcılığı, QR, Matematik & Sistem Yardımcıları.
 
 Güvenlik işlevleri (DPAPI, PIN hash/lockout, webhook lockout, oturum belirteçleri, maskeleme,
 SSRF koruması ve yedek şifreleme) security.py modülünde toplanmıştır.
@@ -170,7 +170,7 @@ GEMINI_TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-
 GEMINI_TTS_VOICE = os.environ.get("GEMINI_TTS_VOICE", "Aoede").strip()  # Aoede, Kore, Puck, Charon, Fenrir
 
 ASSISTANT_NAME = "Jarvis"
-APP_VERSION = "v35.9"
+APP_VERSION = "v35.10"
 from profile_config import PROFILE as _PROFILE
 DEFAULT_CITY = str(_PROFILE.get("default_city", "Istanbul"))
 YKS_TARGET_DATE = str(_PROFILE.get("exam_target_date", "2027-06-19 10:15"))
@@ -1188,7 +1188,7 @@ def format_for_natural_tts(text: str) -> str:
     # Markdown/biçimlendirme karakterlerini temizle
     t = re.sub(r"```[\s\S]*?```", " kod bloğu ", t)
     t = re.sub(r"[*_`#>$]+", "", t)
-    # Tarih (26.12.2026) ve sürüm (v35.9, 1.2.3) kalıplarını ondalık dönüşümünden koru
+    # Tarih (26.12.2026) ve sürüm (v35.10, 1.2.3) kalıplarını ondalık dönüşümünden koru
     protected: List[str] = []
 
     def _hold(match: re.Match) -> str:

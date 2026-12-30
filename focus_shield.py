@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Focus Shield: Odak/Pomodoro blok yöneticisi ve süre kaydı (sıfır API)."""
+"""Robot Core v35.10 — Focus Shield: Odak/Pomodoro blok yöneticisi ve süre kaydı (sıfır API)."""
 
 import datetime
 import json

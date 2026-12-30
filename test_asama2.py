@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Aşama 2 Güvenlik ve Birim Doğrulama Test Paketi.
+"""Robot Core v35.10 — Aşama 2 Güvenlik ve Birim Doğrulama Test Paketi.
 
 Dış bağımlılık (Gemini API, PyAudio, Pygame, internet) gerektirmez.
 Aşama 2 yamalarının settings.py, security.py, memory.py, web_server.py, ai_router.py,
@@ -73,7 +73,7 @@ class TestAsama2SecurityBehavior(unittest.TestCase):
         cls.security = security
 
     def test_version_is_v35_9(self):
-        self.assertEqual(self.settings.APP_VERSION, "v35.9")
+        self.assertEqual(self.settings.APP_VERSION, "v35.10")
 
     def test_weak_pin_detection(self):
         for weak in ("", "1405", "1234", "000000", "111111", "123456", "password"):
@@ -127,10 +127,10 @@ class TestAsama2SecurityBehavior(unittest.TestCase):
     def test_format_for_natural_tts(self):
         # Tarih ve sürüm numarası "virgül"e dönmemeli; gerçek ondalık dönmeli
         res = self.settings.format_for_natural_tts(
-            "Tarih 26.12.2026 sürüm v35.9 skor 3.14 şart x>=5 site https://example.com/a_b"
+            "Tarih 26.12.2026 sürüm v35.10 skor 3.14 şart x>=5 site https://example.com/a_b"
         )
         self.assertIn("26.12.2026", res)
-        self.assertIn("v35.9", res)
+        self.assertIn("v35.10", res)
         self.assertIn("3 virgül 14", res)
         self.assertIn("büyük eşit", res)
         self.assertIn("bağlantı adresi", res)

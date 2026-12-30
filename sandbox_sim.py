@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Kuru Koşum (Dry-Run) & Senaryo Simülasyon Laboratuvarı (sıfır API)."""
+"""Robot Core v35.10 — Kuru Koşum (Dry-Run) & Senaryo Simülasyon Laboratuvarı (sıfır API)."""
 
 from typing import Any, Dict, List
 

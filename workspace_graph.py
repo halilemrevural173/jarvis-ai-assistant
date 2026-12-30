@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — AST tabanlı Proje Mimari, Bağımlılık & Sağlık Haritacısı."""
+"""Robot Core v35.10 — AST tabanlı Proje Mimari, Bağımlılık & Sağlık Haritacısı."""
 
 import ast
 import os

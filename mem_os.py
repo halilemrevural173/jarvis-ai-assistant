@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — MemOS: 3 Katmanlı Hiyerarşik Hafıza (Core / Working / Archival, sıfır API)."""
+"""Robot Core v35.10 — MemOS: 3 Katmanlı Hiyerarşik Hafıza (Core / Working / Archival, sıfır API)."""
 
 import datetime
 import sqlite3

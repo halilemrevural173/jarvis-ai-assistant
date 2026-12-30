@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Robot Core v35.9 — Daily Digest: Günlük özet raporu üretici (sıfır API)."""
+"""Robot Core v35.10 — Daily Digest: Günlük özet raporu üretici (sıfır API)."""
 
 import datetime
 from pathlib import Path
