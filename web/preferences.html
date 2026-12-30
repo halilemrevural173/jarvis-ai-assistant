@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis — Tercihler</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card: #12161c;
+      --border: #232a35;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --chip: #1c222b;
+      --chip-on: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px;
+    }
+    header h1 { font-size: 1.35rem; margin: 0; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: var(--muted); }
+    input[type="text"], input[type="number"], select {
+      background: #0d1117; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.92rem;
+    }
+    .toggle {
+      display: flex; align-items: center; gap: 10px; font-size: 0.92rem; margin: 8px 0; cursor: pointer;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip {
+      background: var(--chip); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.84rem; cursor: pointer; user-select: none;
+    }
+    .chip.on { background: var(--chip-on); border-color: #3b82f6; }
+    .chip .x { margin-left: 6px; opacity: 0.8; font-weight: bold; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .row input { flex: 1; }
+    button {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    button.secondary { background: #1f2937; color: var(--text); border: 1px solid var(--border); }
+    .actions {
+      position: sticky; bottom: 0; background: rgba(11,13,16,0.92); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border); padding: 12px 0; display: flex; align-items: center; gap: 12px;
+    }
+    #status { font-size: 0.9rem; color: var(--muted); }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--danger); }
+    .sublabel { font-size: 0.84rem; color: var(--muted); margin: 12px 0 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Tercihler</h1>
+        <p>Spor, kulüp, çalışma ve asistan ayarlarını yerel <code>config.json</code> dosyana kaydet.</p>
+      </div>
+      <a href="/desktop.html" style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← Panele Dön</a>
+    </header>
+
+    <section class="card">
+      <h2>Genel</h2>
+      <div class="grid">
+        <label class="field">Görünen Ad
+          <input type="text" id="display_name" placeholder="İsteğe bağlı" />
+        </label>
+        <label class="field">Dil
+          <select id="language">
+            <option value="tr">Türkçe</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="field">Varsayılan Şehir
+          <input type="text" id="default_city" placeholder="Örn: Istanbul" />
+        </label>
+        <label class="field">Saat Dilimi
+          <input type="text" id="timezone" placeholder="Europe/Istanbul" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Spor, Kulüp ve Motor Sporları</h2>
+      <label class="toggle">
+        <input type="checkbox" id="sports_enabled" />
+        <span>Spor takibini ve maç bildirimlerini etkinleştir</span>
+      </label>
+
+      <div class="sublabel">Takip Edilen Spor Dalları</div>
+      <div class="chips" id="sports_chips"></div>
+
+      <div class="sublabel">Favori Kulüpler / Takımlar</div>
+      <div class="chips" id="clubs_list"></div>
+      <div class="row">
+        <input type="text" id="club_input" placeholder="Kulüp veya takım adı ekle (örn: Beşiktaş, Arsenal, Ferrari)" />
+        <button type="button" class="secondary" id="add_club_btn">Ekle</button>
+      </div>
+
+      <div class="sublabel">Takip Edilen Ligler</div>
+      <div class="chips" id="leagues_chips"></div>
+
+      <div class="sublabel">Motor Sporları Serileri</div>
+      <div class="chips" id="motorsport_chips"></div>
+
+      <div class="grid" style="margin-top:14px;">
+        <label class="field">Maç / Yarış Öncesi Bildirim (dakika)
+          <input type="number" id="notify_before_minutes" min="5" max="180" step="5" value="30" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Çalışma ve Odak</h2>
+      <div class="grid">
+        <label class="field">Hedef / Sınav Etiketi
+          <input type="text" id="exam_label" placeholder="Örn: YKS, KPSS, Final" />
+        </label>
+        <label class="field">Hedef Tarih ve Saat
+          <input type="text" id="exam_target_date" placeholder="YYYY-AA-GG SS:DD" />
+        </label>
+        <label class="field">Odak Bloğu Adı
+          <input type="text" id="focus_block_label" placeholder="Örn: Çalışma Bloğu" />
+        </label>
+        <label class="field">Varsayılan Odak Süresi (dakika)
+          <input type="number" id="focus_minutes" min="10" max="180" step="5" value="50" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Asistan ve Haberler</h2>
+      <label class="toggle">
+        <input type="checkbox" id="proactive_notifications" />
+        <span>Proaktif hatırlatma ve özet bildirimleri</span>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="voice_replies" />
+        <span>Sesli yanıtları etkinleştir</span>
+      </label>
+      <div class="sublabel">Haber Kategorileri</div>
+      <div class="chips" id="news_chips"></div>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="save_btn">Tercihleri Kaydet</button>
+      <button type="button" class="secondary" id="reload_btn">Yenile</button>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <script>
+    const SPORTS_OPTIONS = ["futbol", "basketbol", "voleybol", "tenis", "motor sporları", "e-spor"];
+    const LEAGUE_OPTIONS = ["Süper Lig", "Şampiyonlar Ligi", "Premier Lig", "La Liga", "EuroLeague", "Serie A"];
+    const MOTORSPORT_OPTIONS = ["Formula 1", "MotoGP", "WRC", "WEC", "Formula E"];
+    const NEWS_OPTIONS = ["teknoloji", "bilim", "ekonomi", "spor", "dünya", "kültür"];
+
+    const state = {
+      sports: new Set(),
+      favorite_clubs: [],
+      favorite_leagues: new Set(),
+      motorsport_series: new Set(),
+      news_categories: new Set(),
+    };
+
+    const urlTok = new URLSearchParams(window.location.search).get("token") || "";
+    const TOK = urlTok || localStorage.getItem("r_tok") || "";
+    const statusEl = document.getElementById("status");
+
+    function setStatus(msg, cls = "") {
+      statusEl.textContent = msg;
+      statusEl.className = cls;
+    }
+
+    function authHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (TOK) h["Authorization"] = "Bearer " + TOK;
+      return h;
+    }
+
+    function renderToggleChips(containerId, options, setRef) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      options.forEach(opt => {
+        const chip = document.createElement("span");
+        chip.className = "chip" + (setRef.has(opt) ? " on" : "");
+        chip.textContent = opt;
+        chip.onclick = () => {
+          if (setRef.has(opt)) setRef.delete(opt);
+          else setRef.add(opt);
+          renderToggleChips(containerId, options, setRef);
+        };
+        el.appendChild(chip);
+      });
+    }
+
+    function renderClubs() {
+      const el = document.getElementById("clubs_list");
+      el.innerHTML = "";
+      if (!state.favorite_clubs.length) {
+        const empty = document.createElement("span");
+        empty.style.color = "var(--muted)";
+        empty.style.fontSize = "0.85rem";
+        empty.textContent = "Henüz kulüp eklenmedi.";
+        el.appendChild(empty);
+        return;
+      }
+      state.favorite_clubs.forEach((club, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip on";
+        chip.textContent = club;
+        const x = document.createElement("span");
+        x.className = "x";
+        x.textContent = "×";
+        x.onclick = () => {
+          state.favorite_clubs.splice(idx, 1);
+          renderClubs();
+        };
+        chip.appendChild(x);
+        el.appendChild(chip);
+      });
+    }
+
+    function applyPreferences(p) {
+      const gen = p.general || {};
+      const sp = p.sports || {};
+      const st = p.study || {};
+      const asst = p.assistant || {};
+
+      document.getElementById("display_name").value = gen.display_name || "";
+      document.getElementById("language").value = gen.language || "tr";
+      document.getElementById("default_city").value = gen.default_city || "";
+      document.getElementById("timezone").value = gen.timezone || "Europe/Istanbul";
+
+      document.getElementById("sports_enabled").checked = sp.enabled !== false;
+      state.sports = new Set(sp.sports || []);
+      state.favorite_clubs = Array.isArray(sp.favorite_clubs) ? [...sp.favorite_clubs] : [];
+      state.favorite_leagues = new Set(sp.favorite_leagues || []);
+      state.motorsport_series = new Set(sp.motorsport_series || []);
+      document.getElementById("notify_before_minutes").value = sp.notify_before_minutes ?? 30;
+
+      document.getElementById("exam_label").value = st.exam_label || "";
+      document.getElementById("exam_target_date").value = st.exam_target_date || "";
+      document.getElementById("focus_block_label").value = st.focus_block_label || "";
+      document.getElementById("focus_minutes").value = st.focus_minutes ?? 50;
+
+      document.getElementById("proactive_notifications").checked = asst.proactive_notifications !== false;
+      document.getElementById("voice_replies").checked = asst.voice_replies !== false;
+      state.news_categories = new Set(asst.news_categories || []);
+
+      renderToggleChips("sports_chips", SPORTS_OPTIONS, state.sports);
+      renderToggleChips("leagues_chips", LEAGUE_OPTIONS, state.favorite_leagues);
+      renderToggleChips("motorsport_chips", MOTORSPORT_OPTIONS, state.motorsport_series);
+      renderToggleChips("news_chips", NEWS_OPTIONS, state.news_categories);
+      renderClubs();
+    }
+
+    function collectPayload() {
+      return {
+        general: {
+          display_name: document.getElementById("display_name").value.trim(),
+          language: document.getElementById("language").value,
+          default_city: document.getElementById("default_city").value.trim(),
+          timezone: document.getElementById("timezone").value.trim(),
+        },
+        sports: {
+          enabled: document.getElementById("sports_enabled").checked,
+          sports: [...state.sports],
+          favorite_clubs: [...state.favorite_clubs],
+          favorite_leagues: [...state.favorite_leagues],
+          motorsport_series: [...state.motorsport_series],
+          notify_before_minutes: Number(document.getElementById("notify_before_minutes").value) || 30,
+        },
+        study: {
+          exam_label: document.getElementById("exam_label").value.trim(),
+          exam_target_date: document.getElementById("exam_target_date").value.trim(),
+          focus_block_label: document.getElementById("focus_block_label").value.trim(),
+          focus_minutes: Number(document.getElementById("focus_minutes").value) || 50,
+        },
+        assistant: {
+          proactive_notifications: document.getElementById("proactive_notifications").checked,
+          voice_replies: document.getElementById("voice_replies").checked,
+          news_categories: [...state.news_categories],
+        },
+      };
+    }
+
+    async function loadPreferences() {
+      setStatus("Yükleniyor...");
+      try {
+        const res = await fetch("/api/preferences", { headers: authHeaders() });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        applyPreferences(data.preferences || data);
+        setStatus("Tercihler yüklendi.", "ok");
+      } catch (e) {
+        setStatus("Yükleme hatası: " + e.message, "err");
+      }
+    }
+
+    async function savePreferences() {
+      setStatus("Kaydediliyor...");
+      try {
+        const res = await fetch("/api/preferences", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(collectPayload()),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        applyPreferences(data.preferences || collectPayload());
+        setStatus("Kaydedildi (config.json).", "ok");
+      } catch (e) {
+        setStatus("Kaydetme hatası: " + e.message, "err");
+      }
+    }
+
+    document.getElementById("add_club_btn").onclick = () => {
+      const inp = document.getElementById("club_input");
+      const val = inp.value.trim();
+      if (val && !state.favorite_clubs.some(c => c.toLowerCase() === val.toLowerCase())) {
+        state.favorite_clubs.push(val);
+        renderClubs();
+      }
+      inp.value = "";
+      inp.focus();
+    };
+    document.getElementById("club_input").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("add_club_btn").click();
+      }
+    });
+    document.getElementById("save_btn").onclick = savePreferences;
+    document.getElementById("reload_btn").onclick = loadPreferences;
+
+    loadPreferences();
+  </script>
+</body>
+</html>

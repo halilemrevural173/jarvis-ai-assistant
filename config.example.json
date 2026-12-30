@@ -1,8 +1,35 @@
 {
   "default_city": "Istanbul",
-  "favorite_team": "Galatasaray",
-  "favorite_team_aliases": ["gs", "galatasaray"],
+  "favorite_team": "",
+  "favorite_team_aliases": [],
   "exam_label": "Sinav",
   "exam_target_date": "2027-06-19 10:15",
-  "focus_block_label": "Calisma Blogu"
+  "focus_block_label": "Calisma Blogu",
+  "preferences": {
+    "general": {
+      "display_name": "",
+      "language": "tr",
+      "default_city": "Istanbul",
+      "timezone": "Europe/Istanbul"
+    },
+    "sports": {
+      "enabled": true,
+      "sports": ["futbol"],
+      "favorite_clubs": [],
+      "favorite_leagues": [],
+      "motorsport_series": [],
+      "notify_before_minutes": 30
+    },
+    "study": {
+      "exam_label": "Sinav",
+      "exam_target_date": "2027-06-19 10:15",
+      "focus_block_label": "Calisma Blogu",
+      "focus_minutes": 50
+    },
+    "assistant": {
+      "proactive_notifications": true,
+      "voice_replies": true,
+      "news_categories": ["teknoloji", "bilim", "ekonomi", "spor"]
+    }
+  }
 }

@@ -394,7 +394,10 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
                 self.send_response(204)
                 self.end_headers()
                 return
-            if path == "/api/health":
+                    if path == "/api/preferences":
+            from profile_config import get_preferences
+            return self._send_json({"ok": True, "preferences": get_preferences()})
+        if path == "/api/health":
                 return self._json({"ok": True, "version": APP_VERSION, "running": bool(get_state("running"))})
             if path == "/api/self_heal":
                 if not self._auth():
@@ -574,7 +577,11 @@ def start_web_server(memory, suite, live_mgr, tools: list) -> ThreadingHTTPServe
             if body_err == 413:
                 return self._json({"error": "İstek gövdesi çok büyük (maks. 20 MB)."}, 413)
 
-            if path == "/api/diag":
+                    if path == "/api/preferences":
+            from profile_config import save_preferences
+            saved = save_preferences(data if isinstance(data, dict) else {})
+            return self._send_json({"ok": True, "preferences": saved})
+        if path == "/api/diag":
                 _, status_code, payload = _run_locked_diag_report(self._client_ip(), str(b.get("pin", "")))
                 return self._json(payload, status_code)
 
