@@ -1,0 +1,31 @@
+{
+  "version": "v35.9",
+  "policy_guard": [
+    { "action": "get system information", "expected_level": 1 },
+    { "action": "vesile olmak", "expected_level": 1 },
+    { "action": "bilgisayarı kapat", "expected_level": 3 },
+    { "action": "empty_recycle_bin", "expected_level": 3 }
+  ],
+  "tool_schema": [
+    { "tool": "gorev_islem", "args": { "ACTION": "LİSTELE" }, "expect_ok": true, "expect_key": "islem", "expect_val": "listele" },
+    { "tool": "hava_durumu", "args": { "sehir": null }, "expect_ok": false, "error_contains": "sehir" }
+  ],
+  "code_runner": {
+    "blocked_snippet": "print((1).__class__.__base__.__subclasses__())",
+    "safe_snippet": "import math\nprint('Kök 173 =', round(math.sqrt(173), 4))",
+    "expect_contains": "13.1529"
+  },
+  "local_router": [
+    { "input": "SAAT KAÇ", "expect_contains": "Saat " },
+    { "input": "py: print(True, 'Merhaba')", "expect_contains": "True Merhaba" },
+    { "input": "", "expect_none": true }
+  ],
+  "spor_word_boundary": {
+    "pattern": "\\b(maç|mac|gol|galatasaray|gs|skor|canlı|canli|live)\\b",
+    "must_match": ["galatasaray maç", "gs canlı", "maç skoru"],
+    "must_not_match": ["logs kontrol et", "settings durumu", "bugs listesi"]
+  },
+  "security_mask": [
+    { "input": "bot 123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef", "expect_contains": "[TOKEN_GIZLENDI]" }
+  ]
+}

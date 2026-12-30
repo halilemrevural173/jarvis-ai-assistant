@@ -72,7 +72,7 @@ class TestAsama2SecurityBehavior(unittest.TestCase):
         cls.settings = settings
         cls.security = security
 
-    def test_version_is_v35_6(self):
+    def test_version_is_v35_9(self):
         self.assertEqual(self.settings.APP_VERSION, "v35.9")
 
     def test_weak_pin_detection(self):
@@ -113,7 +113,7 @@ class TestAsama2SecurityBehavior(unittest.TestCase):
         samples = [
             ("AIzaSyA1234567890123456789012345", "[API_KEY_GIZLENDI]"),
             ("sk-proj-1234567890abcdefghijklmnopqrstuvwxyz", "[API_KEY_GIZLENDI]"),
-            ("ghp_1234567890abcdefghijklmnop", "[TOKEN_GIZLENDI]"),
+            (("ghp_" + "1234567890abcdefghijklmnop"), "[TOKEN_GIZLENDI]"),
             ("Authorization: Bearer abcDEF1234567890_-xyz", "[TOKEN_GIZLENDI]"),
             ("GEMINI_API_KEY=super_secret_val_123", "[GIZLI_DEGER]"),
             ("https://ornek.local/api?token=mysecretvalue123", "[TOKEN_GIZLENDI]"),
