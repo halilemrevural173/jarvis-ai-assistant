@@ -655,9 +655,13 @@ def try_local_intent(user_text: str, memory, suite, run_scene_fn=None) -> Option
 
     if re.fullmatch(r"(?:hava\s+nasıl|hava\s+nasil|hava\s+durumu)", low):
         return suite.get_weather()
-    if re.fullmatch(r"(?:gs|galatasaray)\s+(?:maç\s+)?(?:takvimi|fikstür|fikstur|programı|programi)", low):
+    from profile_config import get_favorite_clubs as _gfc
+        _fc_rx = "|".join(re.escape(c.lower()) for c in _gfc() if c.strip()) or "takım"
+        if re.fullmatch(rf"(?:{_fc_rx})\s+(?:maç\s+)?(?:takvimi|fikstür|fikstur|programı|programi)", low):
         return suite.get_gs_info("fixtures")
-    if re.fullmatch(r"(?:gs\s+maçı\s+ne\s+zaman|galatasaray\s+maçı\s+ne\s+zaman|gs\s+maç)", low):
+    from profile_config import get_favorite_clubs as _gfc
+        _fc_rx2 = "|".join(re.escape(c.lower()) for c in _gfc() if c.strip()) or "takım"
+        if re.fullmatch(rf"(?:{_fc_rx2})\s+(?:maçı\s+ne\s+zaman|maci\s+ne\s+zaman|maç|mac)", low):
         return suite.get_gs_matchday_summary()
     if re.fullmatch(r"(?:f1\s+ne\s+zaman|sıradaki\s+f1|f1\s+yarışı)", low):
         return suite.get_f1_next()

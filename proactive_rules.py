@@ -44,7 +44,9 @@ class ProactiveRuleEngine:
 
         # 2. Maç öncesi 30 dk uyarısı
         if gs_match_in_min is not None and 0 < gs_match_in_min <= 30:
-            emit_once_daily("gs_soon", "Maç Yaklaşıyor", f"Galatasaray maçına {gs_match_in_min} dakika kaldı.", "info", speak=True, mood="mutlu")
+            from profile_config import get_favorite_clubs as _gfc
+            _club = (_gfc() or ["Favori takımının"])[0]
+            emit_once_daily("team_soon", "Maç Yaklaşıyor", f"{_club} maçına {gs_match_in_min} dakika kaldı.", "info", speak=True, mood="mutlu")
 
         # 3. Akşam tekrar kartları
         if now.hour >= 21 and pending_reviews > 0:
@@ -60,7 +62,8 @@ class ProactiveRuleEngine:
         # 5. Canlı GS maç olayları (gol, kırmızı kart, devre, uzatma, bitiş)
         if live_match and live_match.get("id"):
             mid = str(live_match["id"])
-            home = str(live_match.get("home", "Galatasaray"))
+            from profile_config import get_favorite_clubs as _gfc
+            home = str(live_match.get("home", (_gfc() or ["Favori Takım"])[0]))
             away = str(live_match.get("away", "Rakip"))
             h_sc = int(live_match.get("home_score", 0))
             a_sc = int(live_match.get("away_score", 0))

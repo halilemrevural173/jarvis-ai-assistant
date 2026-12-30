@@ -911,13 +911,17 @@ class TimerAndSportsSuite:
                     with urllib.request.urlopen(req, timeout=6) as r:
                         data = json.loads(r.read().decode())
                     for ev in data.get("events", []):
-                        if "galatasaray" in (ev.get("name", "")).lower():
+                        from profile_config import get_favorite_clubs as _gfc
+                    _clubs_l = [c.lower() for c in _gfc()]
+                    if _clubs_l and any(c in (ev.get("name", "")).lower() for c in _clubs_l):
                             comps = (ev.get("competitions") or [{}])[0].get("competitors", [])
                             if len(comps) >= 2:
                                 return f"{comps[0]['team']['shortDisplayName']} {comps[0].get('score', 0)} - {comps[1].get('score', 0)} {comps[1]['team']['shortDisplayName']}"
                 except Exception:
                     continue
-            return "Şu an canlı Galatasaray maçı bulunamadı."
+            from profile_config import get_favorite_clubs as _gfc
+                _cname = (_gfc() or ["seçili kulüp"])[0]
+                return f"Şu an canlı {_cname} maçı bulunamadı."
 
         with self.lock:
             if self.gs_cache and (time.time() - self.gs_updated) <= 43200:
@@ -931,7 +935,7 @@ class TimerAndSportsSuite:
                 with urllib.request.urlopen(req, timeout=6) as r:
                     teams = json.loads(r.read().decode())
                 gs_id = next(
-                    (t["team"]["id"] for sp in teams.get("sports", []) for l in sp.get("leagues", []) for t in l.get("teams", []) if "galatasaray" in t["team"]["displayName"].lower()),
+                    (t["team"]["id"] for sp in teams.get("sports", []) for l in sp.get("leagues", []) for t in l.get("teams", []) if any(c.lower() in t["team"]["displayName"].lower() for c in (__import__("profile_config").get_favorite_clubs() or []))),
                     None
                 )
                 if not gs_id:
@@ -1689,9 +1693,9 @@ def build_unified_tools(memory, suite: TimerAndSportsSuite, live_mgr):
         s_raw = (soru or "").strip()
         s = tr_lower(s_raw)
         if not s_raw and not sehir.strip():
-            return "Kullanım: spor_ve_hava('Galatasaray maç') veya spor_ve_hava('Tarsus hava durumu')"
+            return "Kullanım: spor_ve_hava('maç takvimi') veya spor_ve_hava('hava durumu')"
         if s in ("durum", "listele", "test"):
-            return "Kullanım: spor_ve_hava('Galatasaray maç') veya spor_ve_hava('Tarsus hava durumu')"
+            return "Kullanım: spor_ve_hava('maç takvimi') veya spor_ve_hava('hava durumu')"
         if any(k in s for k in ("f1", "formula", "yarış", "yaris")):
             try:
                 from sports_live import fetch_f1_next_race

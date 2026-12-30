@@ -43,13 +43,17 @@ def try_local_intent(text: str, suite=None) -> Optional[str]:
         settings.set_state("eye_mood", "normal")
         return "Göz ifadesi normale döndürüldü."
 
-    if any(k in t for k in ("canlı maç", "canli mac", "gs skor", "galatasaray skor")):
+    from profile_config import get_favorite_clubs as _gfc
+    _clubs = [c.lower() for c in _gfc()]
+    if any(k in t for k in ("canlı maç", "canli mac", "maç skoru", "mac skoru", "skor")) or any(f"{c} skor" in t for c in _clubs):
         try:
             from sports_live import fetch_gs_live_match
             m = fetch_gs_live_match(force=True)
             if m:
                 return f"{m['home']} {m['home_score']}-{m['away_score']} {m['away']} ({m['minute'] or m['status']})"
-            return "Şu an canlı Galatasaray maçı görünmüyor."
+            from profile_config import get_favorite_clubs as _gfc
+            _cname = (_gfc() or ["takımın"])[0]
+            return f"Şu an canlı {_cname} maçı görünmüyor."
         except Exception as exc:
             return f"Canlı skor kontrol edilemedi: {exc}"
 

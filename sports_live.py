@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""API-Sports canlı veri çekici (Galatasaray Futbol + Formula 1, kota korumalı önbellek & thread-safe)."""
+"""API-Sports canlı veri çekici (tercih edilen kulüp/spor/motor sporları, kota korumalı önbellek & thread-safe)."""
 
 import json
 import threading
@@ -31,7 +31,7 @@ def _api_get(url: str, key: str, timeout: int = 8) -> Optional[Dict[str, Any]]:
 
 
 def fetch_gs_live_match(force: bool = False) -> Optional[Dict[str, Any]]:
-    """Galatasaray'ın canlı maç durumunu proactive_rules.py formatında döndürür."""
+    """Seçili kulübün canlı maç durumunu proactive_rules.py formatında döndürür."""
     global _last_poll_ts, _cached_match
     key = getattr(settings, "API_SPORTS_KEY", "").strip()
     if not key:
