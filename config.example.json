@@ -1,0 +1,8 @@
+{
+  "default_city": "Istanbul",
+  "favorite_team": "Galatasaray",
+  "favorite_team_aliases": ["gs", "galatasaray"],
+  "exam_label": "Sinav",
+  "exam_target_date": "2027-06-19 10:15",
+  "focus_block_label": "Calisma Blogu"
+}

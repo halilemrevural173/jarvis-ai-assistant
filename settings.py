@@ -171,8 +171,9 @@ GEMINI_TTS_VOICE = os.environ.get("GEMINI_TTS_VOICE", "Aoede").strip()  # Aoede,
 
 ASSISTANT_NAME = "Jarvis"
 APP_VERSION = "v35.9"
-DEFAULT_CITY = "Tarsus, Mersin"
-YKS_TARGET_DATE = "2027-06-19 10:15"
+from profile_config import PROFILE as _PROFILE
+DEFAULT_CITY = str(_PROFILE.get("default_city", "Istanbul"))
+YKS_TARGET_DATE = str(_PROFILE.get("exam_target_date", "2027-06-19 10:15"))
 WEEKLY_STUDY_TARGET_MIN = 2400
 DEFAULT_MONTHLY_BUDGET_TL = 5000.0
 
