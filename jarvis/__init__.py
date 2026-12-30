@@ -1,1 +1,4 @@
-# -*- coding: utf-8 -*-\n
+# -*- coding: utf-8 -*-
+"""Jarvis modüler paket iskeleti (re-export katmanı, v35.9)."""
+
+__all__ = ["core", "memory", "tools", "ui", "hardware"]
