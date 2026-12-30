@@ -856,12 +856,6 @@ document.getElementById("modeSelect").addEventListener("change", async (e) => {
 window.onDesktopReady = () => { refreshState().then(() => connectStream()).catch(() => {}); };
 refreshState().then(() => connectStream()).catch(() => {});
 </script>
-
-
-<script>
-
-</script>
-
 <script>
 function fillDesktopSettings(s = {}) {
   document.getElementById("d_voice_tr").value = s.voice_tr || "tr-TR-AhmetNeural";

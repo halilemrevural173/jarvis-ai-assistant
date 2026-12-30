@@ -30,3 +30,4 @@ data/
 
 Jarvis.exe
 _build_exe/
+*.exe
